@@ -176,16 +176,29 @@ async function doPush(){
   const pass=localStorage.getItem(PASS_KEY);
   if(!pass){ liveStatus="nopass"; return updLive(); }
   const ts=Date.now();
-  const st={ts, settings:S.settings, results:S.results,
-    cur:S.cur?{key:S.cur.key,bid:S.cur.bid,team:S.cur.team}:null,
-    spin:S.spin?{slot:S.spin.slot,ts:S.spin.ts}:null, stamp:S.stamp};
-  lastPushTs=ts; liveStatus="sending"; updLive();
+  const st={ts, settings:S.settings, results:S.results, cur:S.cur||null, spin:S.spin||null, stamp:S.stamp,
+    log:(S.log||[]).slice(-150), mul:S.mul, view:S.view};
+  lastPushTs=ts; S.syncTs=ts; localStorage.setItem(K, JSON.stringify(S)); liveStatus="sending"; updLive();
   try{ await fetch(LIVE_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({pass,state:st})}); }catch(e){}
   setTimeout(()=>verifyLive(0), 5000);
 }
 async function verifyLive(n){
   try{ const rows=await getTab("Live"); const st=JSON.parse(rows[0][0]); liveStatus = st.ts>=lastPushTs ? "ok" : "lag"; }catch(e){ liveStatus="err"; }
   updLive(); if(liveStatus==="lag" && n<2) setTimeout(()=>verifyLive(n+1), 6000);
+}
+/* ---- Live se wapas load: mobile / dusre browser me wahi data dikhe ---- */
+async function pullLive(force){
+  if(!LIVE_URL) return false;
+  try{
+    const rows=await getTab("Live"); const st=JSON.parse(rows[0][0]);
+    if(!st||!st.settings) return false;
+    if(!force && !(st.ts > (S.syncTs||0) && st.ts !== lastPushTs)) return false;
+    const spinOld = st.spin && Date.now()-st.spin.ts > SPIN_MS+2500;
+    S = Object.assign(def(), S, {settings:st.settings, results:st.results||{}, cur:st.cur?Object.assign({hist:[]},st.cur):null,
+      spin:spinOld?null:(st.spin||null), stamp:st.stamp||null, log:st.log||[], mul:st.mul||1, view:st.view||"player", syncTs:st.ts});
+    localStorage.setItem(K, JSON.stringify(S));
+    return true;
+  }catch(e){ return false; }
 }
 function setPass(){ const p=prompt("Live share password (jo Apps Script me hai):", localStorage.getItem(PASS_KEY)||""); if(p!==null){ localStorage.setItem(PASS_KEY,p.trim()); doPush(); toast("Password save ho gaya"); } }
 const capLink = t => location.origin+location.pathname+"?view=captain&team="+encodeURIComponent(short(t.name));
@@ -460,7 +473,7 @@ function controlHTML(){
       </div>
       <div style="margin-top:12px"><b style="color:var(--g)">📱 Captain links (har captain ko apna link bhejo)</b>
         ${teams.map((t,i)=>`<div class="row" style="margin-top:6px"><b style="color:${t.color};min-width:90px">${esc(short(t.name))}</b><input readonly style="flex:1;min-width:180px;padding:6px;border-radius:8px;border:1px solid var(--p2);background:#10042a;color:#fff" value="${esc(capLink(t))}"><button class="btn alt" data-act="copylink" data-i="${i}">Copy</button></div>`).join("")}
-        <div class="row"><button class="btn alt" data-act="copyall">📋 Sab links copy (WhatsApp)</button><button class="btn alt" data-act="pass">🔑 Live share password</button></div></div>
+        <div class="row"><button class="btn alt" data-act="copyall">📋 Sab links copy (WhatsApp)</button><button class="btn alt" data-act="pass">🔑 Live share password</button><button class="btn alt" data-act="pull">⬇️ Live se load karo</button></div></div>
       <div class="row"><button class="btn alt" data-act="reopen">Unsold wapas pool me</button><button class="btn alt" data-act="reload">Sheet se refresh</button><button class="btn bad" data-act="reset">Reset auction</button></div>
       <div class="hint">Rule: team ko hamesha itna paisa bachana padega ki baaki slots ko base price par bhar sake. Isliye "Max bid" limit dikhti hai.</div>
     </details>
@@ -515,6 +528,7 @@ $app.addEventListener("click", e=>{
     case "reset": resetAll(); break;
     case "reload": loadData().then(()=>{render();toast("Sheet se refresh ho gaya");}); break;
     case "pass": setPass(); break;
+    case "pull": pullLive(true).then(ok=>{ toast(ok?"Live data load ho gaya":"Live data nahi mila"); render(); }); break;
     case "copylink": navigator.clipboard.writeText(capLink(teams[+d.i])).then(()=>toast("Link copy ho gaya")); break;
     case "copyall": navigator.clipboard.writeText("SRPL Season 4 – Captain links\n\n"+teams.map(t=>`${short(t.name)} (${t.captain}): ${capLink(t)}`).join("\n")).then(()=>toast("Sab links copy ho gaye")); break;
     case "viewp": S.view="player"; save(); render(); break;
@@ -549,7 +563,10 @@ loadData().then(()=>{
   if(!IS_SCREEN && !IS_CAPTAIN && S.spin && Date.now()-S.spin.ts > SPIN_MS+2500) pick(S.spin.key);   // page refresh ke baad atka spin
   render();
   if(IS_CAPTAIN){ pollLive(); setInterval(pollLive, 4000); setInterval(()=>loadData(), 60000); }
-  else if(LIVE_URL) pushLive();
+  else if(LIVE_URL){
+    if(!IS_SCREEN) pullLive().then(ch=>{ if(ch) render(); else pushLive(); });
+    if(!IS_SCREEN) setInterval(()=>{ if(/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||"")) return; pullLive().then(ch=>{ if(ch) render(); }); }, 6000);
+  }
 });
 </script>
 </body>
