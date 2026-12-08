@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Star Boys Premier League – Season 4</title>
 <link rel="icon" href="logo.png">
-<meta name="description" content="SRPL Season 4 – 24 December 2026, 11pm to 4am. Registration, teams, fixtures, points table.">
+<meta name="description" content="SRPL Season 4 – 24 December 2026, 10pm to 4am. Registration, teams, fixtures, points table.">
 <style>
 :root{--p:#2a0a5e;--p2:#4a1a9e;--g:#ffc61a;--g2:#ff9d00;--bg:#14052e;--card:#220a4d;--t:#fff;--m:#cdb8ff}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -70,7 +70,7 @@ footer{text-align:center;padding:28px 16px;background:#0d031f;color:var(--m);fon
     <div><b id="mi">0</b><small>Minute</small></div>
     <div><b id="s">0</b><small>Second</small></div>
   </div>
-  <p class="when">📅 24 December 2026 &nbsp;|&nbsp; ⏰ Raat 11pm se 4am</p>
+  <p class="when">📅 24 December 2026 &nbsp;|&nbsp; ⏰ Raat 10pm se 4am</p>
   <a class="btn" href="#register">Register Karo</a>
   <a class="btn alt" href="#fixtures">Fixtures Dekho</a>
 </header>
@@ -100,28 +100,27 @@ footer{text-align:center;padding:28px 16px;background:#0d031f;color:var(--m);fon
 
 <section id="fixtures">
   <h2>Fixtures (4 Over Ki League)</h2>
-  <p class="note" style="margin:-6px 0 12px">Format: 2 groups of 3 teams. Har group me sab ek-ek baar khelengi. Har group ki top 2 teams Semi Final me. Phir Final.</p>
+  <p class="note" style="margin:-6px 0 12px">Format: League me 6 teams, sab ek-ek baar khelengi (15 match, 2 turf par saath me, har match 30 minute). Top 4 teams Playoffs (4 match, sirf Turf A) me jayengi: Qualifier 1, Eliminator, Qualifier 2 aur Grand Final. Total 19 match.</p>
   <div id="fixList"></div>
 </section>
 
 <section id="points">
   <h2>Points Table</h2>
   <div id="ptTables"></div>
-  <p class="note">Jeet = 2 points. Tie hone par super over. Table match ke result se khud ban jata hai.</p>
+  <p class="note">Jeet = 2 points. Top 4 teams (highlight) Playoffs me jayengi. Table league match ke result se khud ban jata hai.</p>
 </section>
 
 <section id="rules">
   <h2>Rules</h2>
   <div class="card"><ul class="l">
-    <li>Har match 4 over ka hoga, har bowler maximum 1 over.</li>
-    <li>Har team me playing 6 + 1 Impact Player (match ke beech me badal sakte hain).</li>
-    <li>Match time par shuru hoga. Late hone par team ko 1 over ka nuksan.</li>
-    <li>Umpire ka faisla final hoga.</li>
-    <li>Tie hone par 1 over ka Super Over.</li>
-    <li>Fees na dene wali team/player ko khelne nahi diya jayega.</li>
-    <li>Ground par akhlaaq aur discipline zaroori hai, jhagda karne wale ko bahar kiya ja sakta hai.</li>
+    <li>Har match 4 over ka hoga.</li>
+    <li>Ek bowler maximum 1 over karega.</li>
+    <li>Har team me 11 players.</li>
+    <li>Umpire ka last decision final hoga.</li>
+    <li>No Side Arm (side arm bowling allowed nahi).</li>
+    <li>No Ball par ball count nahi hogi (extra ball milegi).</li>
+    <li>No Ball par sirf Run Out hoga, baaki koi out nahi.</li>
   </ul></div>
-  <p class="note">Ye rules sample hain. Apne final rules yahan likh dena.</p>
 </section>
 
 <section id="awards">
@@ -160,7 +159,7 @@ const CONFIG = {
   upiName:   "Mazhar Patel",
   whatsapp:  "",              // number country code ke saath, jaise "919876543210"
   mapLink:   "",              // Google Maps ka link
-  start:     "2026-12-24T23:00:00+05:30"
+  start:     "2026-12-24T22:00:00+05:30"
 };
 
 // 6 teams: 3 Group A, 3 Group B
@@ -176,15 +175,25 @@ const TEAMS = [
 // Fixtures. Result aane par winner me team ka naam likho (exactly same), score optional.
 // Semi/Final ke naam baad me bharna: a/b me team ka naam.
 const MATCHES = [
-  {t:"11:00 PM", g:"A", a:"Team A1", b:"Team A2", winner:"", score:""},
-  {t:"11:30 PM", g:"B", a:"Team B1", b:"Team B2", winner:"", score:""},
-  {t:"12:00 AM", g:"A", a:"Team A2", b:"Team A3", winner:"", score:""},
-  {t:"12:30 AM", g:"B", a:"Team B2", b:"Team B3", winner:"", score:""},
-  {t:"01:00 AM", g:"A", a:"Team A1", b:"Team A3", winner:"", score:""},
-  {t:"01:30 AM", g:"B", a:"Team B1", b:"Team B3", winner:"", score:""},
-  {t:"02:15 AM", g:"SF", label:"Semi Final 1", a:"Group A #1", b:"Group B #2", winner:"", score:""},
-  {t:"02:45 AM", g:"SF", label:"Semi Final 2", a:"Group B #1", b:"Group A #2", winner:"", score:""},
-  {t:"03:30 AM", g:"F",  label:"FINAL 🏆",     a:"Winner SF1", b:"Winner SF2", winner:"", score:""}
+  {t:"10:00 PM", g:"L", label:"Match 1 · Turf A", a:"Sahakar Road's Sultan", b:"Sahakar Road's Royal", winner:"", score:""},
+  {t:"10:00 PM", g:"L", label:"Match 2 · Turf B", a:"Sahakar Road's Nawab", b:"Sahakar Road's Prince", winner:"", score:""},
+  {t:"10:30 PM", g:"L", label:"Match 3 · Turf A", a:"Sahakar Road's Maharaja", b:"Sahakar Road's Sultan", winner:"", score:""},
+  {t:"10:30 PM", g:"L", label:"Match 4 · Turf B", a:"Sahakar Road's Kings", b:"Sahakar Road's Nawab", winner:"", score:""},
+  {t:"11:00 PM", g:"L", label:"Match 5 · Turf A", a:"Sahakar Road's Maharaja", b:"Sahakar Road's Prince", winner:"", score:""},
+  {t:"11:00 PM", g:"L", label:"Match 6 · Turf B", a:"Sahakar Road's Kings", b:"Sahakar Road's Royal", winner:"", score:""},
+  {t:"11:30 PM", g:"L", label:"Match 7 · Turf A", a:"Sahakar Road's Sultan", b:"Sahakar Road's Prince", winner:"", score:""},
+  {t:"11:30 PM", g:"L", label:"Match 8 · Turf B", a:"Sahakar Road's Royal", b:"Sahakar Road's Nawab", winner:"", score:""},
+  {t:"12:00 AM", g:"L", label:"Match 9 · Turf A", a:"Sahakar Road's Maharaja", b:"Sahakar Road's Nawab", winner:"", score:""},
+  {t:"12:00 AM", g:"L", label:"Match 10 · Turf B", a:"Sahakar Road's Kings", b:"Sahakar Road's Sultan", winner:"", score:""},
+  {t:"12:30 AM", g:"L", label:"Match 11 · Turf A", a:"Sahakar Road's Maharaja", b:"Sahakar Road's Royal", winner:"", score:""},
+  {t:"12:30 AM", g:"L", label:"Match 12 · Turf B", a:"Sahakar Road's Kings", b:"Sahakar Road's Prince", winner:"", score:""},
+  {t:"01:00 AM", g:"L", label:"Match 13 · Turf A", a:"Sahakar Road's Sultan", b:"Sahakar Road's Nawab", winner:"", score:""},
+  {t:"01:00 AM", g:"L", label:"Match 14 · Turf B", a:"Sahakar Road's Royal", b:"Sahakar Road's Prince", winner:"", score:""},
+  {t:"01:30 AM", g:"L", label:"Match 15 · Turf A", a:"Sahakar Road's Maharaja", b:"Sahakar Road's Kings", winner:"", score:""},
+  {t:"02:00 AM", g:"PO", label:"Qualifier 1 · Turf A", a:"1st (Table)", b:"2nd (Table)", winner:"", score:""},
+  {t:"02:30 AM", g:"PO", label:"Eliminator · Turf A", a:"3rd (Table)", b:"4th (Table)", winner:"", score:""},
+  {t:"03:00 AM", g:"PO", label:"Qualifier 2 · Turf A", a:"Loser Q1", b:"Winner Eliminator", winner:"", score:""},
+  {t:"03:30 AM", g:"PO", label:"GRAND FINAL 🏆 · Turf A", a:"Winner Q1", b:"Winner Q2", winner:"", score:""}
 ];
 /* ================= EDIT KHATAM ================= */
 
@@ -242,32 +251,37 @@ async function loadSheet(){
   }catch(e){ console.warn("Sheet load failed, built-in data use ho raha hai", e); }
 }
 
+const sn = n => String(n).replace(/^Sahakar Road's\s+/i,"").trim();
+const same = (a,b) => sn(a).toLowerCase()===sn(b).toLowerCase();
+
 function render(){
   // teams
   $("teamGrid").innerHTML = teams.map(t =>
-    `<div class="card team"><h3>${esc(t.name)}</h3><p>Captain: ${esc(t.captain)}</p><p>Group ${esc(t.group)}</p></div>`).join("");
+    `<div class="card team"><h3>${esc(t.name)}</h3><p>Captain: ${esc(t.captain)}</p></div>`).join("");
 
-  // fixtures
-  $("fixList").innerHTML = `<div class="grid" style="grid-template-columns:1fr">` + matches.map((m,i) => {
-    const title = m.label || `Match ${i+1} · Group ${m.g}`;
-    const res = m.winner ? `<div class="res">✅ ${esc(m.winner)} jeeti ${m.score?"("+esc(m.score)+")":""}</div>` : `<div class="note" style="margin:0">Baaki</div>`;
-    return `<div class="card m"><div class="tm">${esc(m.t)}</div><div class="vs"><div class="note" style="margin:0">${esc(title)}</div><b>${esc(m.a)}</b> vs <b>${esc(m.b)}</b></div>${res}</div>`;
+  // fixtures: ek time slot me 1 ya 2 match (Turf A / Turf B)
+  const slots = []; matches.forEach(m => { let s = slots.find(x=>x.t===m.t); if(!s){ s={t:m.t,list:[]}; slots.push(s); } s.list.push(m); });
+  $("fixList").innerHTML = `<div class="grid" style="grid-template-columns:1fr">` + slots.map(sl => {
+    const rows = sl.list.map(m => {
+      const res = m.winner ? `<div class="res">✅ ${esc(sn(m.winner))} jeeti ${m.score?"("+esc(m.score)+")":""}</div>` : "";
+      return `<div style="margin:4px 0"><div class="note" style="margin:0">${esc(m.label||"")}</div><b>${esc(sn(m.a))}</b> vs <b>${esc(sn(m.b))}</b>${res}</div>`;
+    }).join("");
+    return `<div class="card m"><div class="tm">${esc(sl.t)}</div><div class="vs">${rows}</div></div>`;
   }).join("") + `</div>`;
 
-  // points tables
-  const groups = [...new Set(teams.map(t=>t.group).filter(Boolean))].sort();
-  $("ptTables").innerHTML = groups.map(table).join("");
+  // points table (ek hi league table, top 4 playoffs me)
+  $("ptTables").innerHTML = table();
 }
 
-// points tables (auto)
-function table(group){
-  const rows = teams.filter(t=>t.group===group).map(t=>{
-    const played = matches.filter(m=>m.g===group && m.winner && (m.a===t.name||m.b===t.name));
-    const w = played.filter(m=>m.winner===t.name).length;
-    return {n:t.name, p:played.length, w, l:played.length-w, pts:w*2};
+// points table (auto): sirf league match (g = L) ginte hain
+function table(){
+  const rows = teams.map(t=>{
+    const played = matches.filter(m=>m.g==="L" && m.winner && (same(m.a,t.name)||same(m.b,t.name)));
+    const w = played.filter(m=>same(m.winner,t.name)).length;
+    return {n:sn(t.name), p:played.length, w, l:played.length-w, pts:w*2};
   }).sort((x,y)=>y.pts-x.pts || y.w-x.w);
-  return `<h3 style="margin:8px 0">Group ${group}</h3><table><tr><th>Team</th><th>M</th><th>W</th><th>L</th><th>Pts</th></tr>` +
-    rows.map((r,i)=>`<tr class="${i<2?'q':''}"><td>${r.n}</td><td>${r.p}</td><td>${r.w}</td><td>${r.l}</td><td><b>${r.pts}</b></td></tr>`).join("") + `</table>`;
+  return `<table><tr><th>Team</th><th>M</th><th>W</th><th>L</th><th>Pts</th></tr>` +
+    rows.map((r,i)=>`<tr class="${i<4?'q':''}"><td>${esc(r.n)}</td><td>${r.p}</td><td>${r.w}</td><td>${r.l}</td><td><b>${r.pts}</b></td></tr>`).join("") + `</table>`;
 }
 render();
 loadSheet().then(render);
