@@ -56,6 +56,37 @@ th{color:var(--g)}
 #toast.on{opacity:1}
 .hint{color:var(--m);font-size:12px;margin-top:6px}
 
+/* ============ CAPTAIN (phone) ============ */
+.cp{max-width:560px;margin:auto;padding:10px 10px 30px}
+.cph{font-size:22px;color:var(--g);margin:10px 0}
+.cph2{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--card);border-left:8px solid var(--c);border-radius:12px;padding:12px;margin-bottom:10px}
+.cph2 h1{font-size:22px;color:var(--c)}
+.cm{color:var(--m);font-size:13px}
+.cm small,.cstats small,.cdet small{display:block;color:var(--m);font-size:12px;font-weight:400}
+.cstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.cstats div{background:var(--card);border:1px solid var(--p2);border-radius:12px;padding:10px;text-align:center}
+.cstats b{display:block;font-size:20px;color:var(--g);margin-top:2px}
+.cbox{background:var(--card);border:1px solid var(--p2);border-radius:14px;padding:12px;margin-bottom:10px}
+.ct{color:var(--g);font-weight:800;margin-bottom:8px;text-transform:uppercase;font-size:13px;letter-spacing:.05em}
+.cnow{display:flex;gap:12px;align-items:center}
+.cpic{width:96px;height:120px;border-radius:12px;overflow:hidden;background:#10042a;flex:none;display:grid;place-items:center}
+.cpic img{width:100%;height:100%;object-fit:cover}
+.cpic .ini{font-size:30px;font-weight:900;color:var(--g)}
+.cn{font-size:19px;font-weight:800;line-height:1.2}
+.cbid{font-size:32px;font-weight:900;color:var(--g)}
+.crow{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.crow small{display:block;color:var(--m);font-size:12px}
+.crow b{color:var(--g)}
+.cth{width:38px;height:46px;border-radius:8px;overflow:hidden;background:#10042a;display:grid;place-items:center;flex:none}
+.cth img{width:100%;height:100%;object-fit:cover}.cth .ini{font-size:13px;font-weight:900;color:var(--g)}
+.cdet{border:1px solid var(--p2);border-radius:10px;margin-bottom:6px;background:#1a0840}
+.cdet summary{display:flex;align-items:center;gap:8px;padding:10px;cursor:pointer;list-style:none}
+.cdet summary::-webkit-details-marker{display:none}
+.cdb{padding:0 10px 8px}
+.cchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.cchips span{background:#1a0840;border:1px solid var(--p2);border-radius:20px;padding:4px 10px;font-size:13px}
+.cchips small{display:inline;margin-left:4px;color:var(--m);font-size:11px}
+
 /* ============ PROJECTOR SCREEN ============ */
 .scr{height:100vh;display:flex;flex-direction:column;background:radial-gradient(circle at 50% 0,#5a22d6 0,#2a0a5e 50%,#14052e 100%);overflow:hidden}
 .top{display:flex;align-items:center;gap:14px;padding:1.2vh 2vw}
@@ -116,14 +147,48 @@ th{color:var(--g)}
 const SHEET = "11P74VRF57EZegZbAaWp_736CUuhtGJMVZcYkuf31mrM";   // SRPL Season 4 Data (tabs: Auction, Teams)
 const K = "srpl_auction_v1", PK = "srpl_auction_players", TK = "srpl_auction_teams";
 const COLORS = ["#ff4d6d","#ffb703","#06d6a0","#4cc9f0","#b388ff","#ff8fab"];
-const IS_SCREEN = new URLSearchParams(location.search).get("view") === "screen";
+const QS = new URLSearchParams(location.search);
+const IS_SCREEN = QS.get("view") === "screen";
+const IS_CAPTAIN = QS.get("view") === "captain";
+const MYTEAM = QS.get("team") || "";
+const LIVE_URL = "https://script.google.com/macros/s/AKfycbz8QspYp-0Ji5qqBiG_XfjGOTYU1hXzl0YPAtEMyHsbCg08EDOvqGK6I7un6hSm00e4/exec";                    // Apps Script web app URL (live share ke liye)
+const PASS_KEY = "srpl_live_pass";
 
 /* ================= STATE ================= */
 let players = [], teams = [];
 const def = () => ({settings:{purse:10000, base:100, step:100, perTeam:6}, results:{}, log:[], cur:null, view:"player", stamp:null, mul:1});
 function loadState(){ try{ const s = JSON.parse(localStorage.getItem(K)); if(s && s.settings) return Object.assign(def(), s); }catch(e){} return def(); }
 let S = loadState();
-const save = () => localStorage.setItem(K, JSON.stringify(S));
+const save = () => { localStorage.setItem(K, JSON.stringify(S)); pushLive(); };
+
+/* ---- Live share: control -> Google Sheet "Live" tab (Apps Script) -> captain links ---- */
+let pushT, lastPushTs=0, liveStatus = LIVE_URL ? "idle" : "off";
+function updLive(){
+  const el=document.getElementById("livestat"); if(!el) return;
+  const m={off:"⚪ Live share setup baaki", nopass:"🟠 Live share: password dalo (Settings)", idle:"⚪ Live share ready", sending:"🟡 Captains ko bhej raha hai...", ok:"🟢 Captains ko live data ja raha hai", lag:"🟠 Sheet me abhi nahi dikha (password check karo)", err:"🔴 Live share error"};
+  el.textContent = m[liveStatus]||"";
+}
+function pushLive(){
+  if(IS_SCREEN||IS_CAPTAIN||!LIVE_URL) return;
+  clearTimeout(pushT); pushT=setTimeout(doPush, 400);
+}
+async function doPush(){
+  const pass=localStorage.getItem(PASS_KEY);
+  if(!pass){ liveStatus="nopass"; return updLive(); }
+  const ts=Date.now();
+  const st={ts, settings:S.settings, results:S.results,
+    cur:S.cur?{key:S.cur.key,bid:S.cur.bid,team:S.cur.team}:null,
+    spin:S.spin?{slot:S.spin.slot,ts:S.spin.ts}:null, stamp:S.stamp};
+  lastPushTs=ts; liveStatus="sending"; updLive();
+  try{ await fetch(LIVE_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({pass,state:st})}); }catch(e){}
+  setTimeout(()=>verifyLive(0), 5000);
+}
+async function verifyLive(n){
+  try{ const rows=await getTab("Live"); const st=JSON.parse(rows[0][0]); liveStatus = st.ts>=lastPushTs ? "ok" : "lag"; }catch(e){ liveStatus="err"; }
+  updLive(); if(liveStatus==="lag" && n<2) setTimeout(()=>verifyLive(n+1), 6000);
+}
+function setPass(){ const p=prompt("Live share password (jo Apps Script me hai):", localStorage.getItem(PASS_KEY)||""); if(p!==null){ localStorage.setItem(PASS_KEY,p.trim()); doPush(); toast("Password save ho gaya"); } }
+const capLink = t => location.origin+location.pathname+"?view=captain&team="+encodeURIComponent(short(t.name));
 const $app = document.getElementById("app");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const inr = n => "₹" + Number(n).toLocaleString("en-IN");
@@ -144,7 +209,7 @@ function parseCSV(text){
   return rows.slice(1).filter(r=>r.some(x=>x.trim()));
 }
 async function getTab(name){
-  const r = await fetch(`https://docs.google.com/spreadsheets/d/${SHEET}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(name)}`);
+  const r = await fetch(`https://docs.google.com/spreadsheets/d/${SHEET}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(name)}&_=${Date.now()}`, {cache:"no-store"});
   if(!r.ok) throw new Error(r.status);
   return parseCSV(await r.text());
 }
@@ -304,6 +369,48 @@ function screenHTML(){
   return `<div class="scr"><div class="top"><img src="logo.png" alt=""><div class="t">STAR BOYS PREMIER LEAGUE · SEASON 4 · AUCTION</div></div>${main}<div class="strip">${strip}</div></div>`;
 }
 
+/* ================= CAPTAIN VIEW (phone) ================= */
+let remoteTs = 0, lastOk = 0, openDet = new Set();
+function captainHTML(){
+  const st = S.settings;
+  const me = teams.find(x => short(x.name).toLowerCase() === MYTEAM.toLowerCase());
+  if(!me) return `<div class="cp"><h1 class="cph">🏏 SRPL Auction</h1><div class="cbox">Apni team chuno:${teams.map(t=>`<p style="margin-top:10px"><a class="btn" style="display:block;text-align:center;text-decoration:none;border:2px solid ${t.color}" href="?view=captain&team=${encodeURIComponent(short(t.name))}">${esc(short(t.name))} (${esc(t.captain)})</a></p>`).join("")||"<p>Teams load ho rahi hain...</p>"}</div></div>`;
+  const s = tstat(me), c = S.cur, p = curPlayer();
+  const live = Date.now()-lastOk < 15000;
+  const pending = players.filter(x=>!S.results[x.key]);
+  let now;
+  if(S.spin) now = `<div class="cnow"><b>🎡 Slot ${esc(slotName(S.spin.slot))} ka spin chal raha hai...</b></div>`;
+  else if(c && p){
+    const lead = c.team && teamBy(c.team), mine = c.team===me.name;
+    now = `<div class="cnow"><div class="cpic">${photoHTML(p)}</div><div style="flex:1;min-width:0">
+      <div class="cn">${esc(p.name)}</div>
+      <div class="cm">${esc(p.cat)} ${p.slot?`· Slot ${esc(p.slot)}`:""} ${p.jnum?`· #${esc(p.jnum)}`:""}</div>
+      <div class="cbid">${inr(c.team?c.bid:st.base)}</div>
+      <div class="cm" style="color:${lead?lead.color:"#cdb8ff"};font-weight:800">${lead?(mine?"✅ Aapki team sabse upar!":"→ "+esc(short(lead.name))):"Abhi koi bid nahi (base price)"}</div></div></div>`;
+  } else if(S.stamp){
+    const z=S.stamp, tm=z.team&&teamBy(z.team);
+    now = `<div class="cnow"><b>${z.type==="sold"?`🔨 SOLD: ${esc(z.name)} → <span style="color:${tm?tm.color:"#fff"}">${esc(short(z.team))}</span> · ${inr(z.price)}`:`✖ UNSOLD: ${esc(z.name)}`}</b></div>`;
+  } else now = `<div class="cnow"><b>Agla player aa raha hai...</b></div>`;
+  const mine = s.sold.map(x=>`<div class="crow">${x.p.photo?`<span class="cth">${photoHTML(x.p)}</span>`:""}<span style="flex:1">${esc(x.p.name)}<small>${esc(x.p.cat||"")}</small></span><b>${inr(x.price)}</b></div>`).join("") || `<div class="cm">Abhi koi player nahi liya.</div>`;
+  const others = teams.map(t=>{ const q=tstat(t); const isMe=t.name===me.name;
+    return `<details class="cdet" data-k="${esc(t.name)}" ${openDet.has(t.name)?"open":""}><summary style="border-left:5px solid ${t.color}"><span style="flex:1"><b style="color:${t.color}">${esc(short(t.name))}</b>${isMe?" (aap)":""}<small>C: ${esc(t.captain)}</small></span><span style="text-align:right"><b>${inr(q.bal)}</b><small>${q.count}/${st.perTeam} players</small></span></summary>
+      <div class="cdb">${q.sold.map(x=>`<div class="crow"><span style="flex:1">${esc(x.p.name)}</span><b>${inr(x.price)}</b></div>`).join("")||"<div class=cm>—</div>"}</div></details>`; }).join("");
+  const slots = slotList().map(sl=>{ const list=pendingIn(sl); return list.length?`<div class="cm" style="margin-top:8px"><b style="color:var(--g)">Slot ${esc(slotName(sl))} (${list.length})</b></div><div class="cchips">${list.map(x=>`<span>${esc(x.name)}<small>${esc(x.cat)}</small></span>`).join("")}</div>`:""; }).join("");
+  return `<div class="cp">
+    <div class="cph2" style="--c:${me.color}"><div><h1>🏏 ${esc(short(me.name))}</h1><div class="cm">Captain: ${esc(me.captain)}</div></div>
+      <div class="cm" style="text-align:right">${live?"🟢 Live":"🟠 Connecting..."}<br><small>${remoteTs?new Date(remoteTs).toLocaleTimeString("en-IN"):""}</small></div></div>
+    <div class="cstats"><div><small>Bacha purse</small><b>${inr(s.bal)}</b></div><div><small>Players</small><b>${s.count}/${st.perTeam}</b></div><div><small>Max bid</small><b>${inr(Math.max(0,maxBid(me)))}</b></div></div>
+    <div class="cbox"><div class="ct">Abhi auction me</div>${now}</div>
+    <div class="cbox"><div class="ct">Meri team ke players</div>${mine}</div>
+    <div class="cbox"><div class="ct">Saari teams (tap karke players dekho)</div>${others}</div>
+    <div class="cbox"><div class="ct">Baaki players (${pending.length})</div>${slots||"<div class=cm>Sab ho gaye 🎉</div>"}</div>
+    <div class="cm" style="text-align:center;margin:10px">Ye page khud update hota hai. Bid sirf auctioneer lagata hai.</div></div>`;
+}
+async function pollLive(){
+  try{ const rows=await getTab("Live"); const st=JSON.parse(rows[0][0]); remoteTs=st.ts||0; S=Object.assign(def(),st,{log:[]}); lastOk=Date.now(); }catch(e){}
+  render();
+}
+
 /* ================= CONTROL PANEL ================= */
 let setOpen = false;
 function controlHTML(){
@@ -343,13 +450,17 @@ function controlHTML(){
       <div class="row" style="margin:0"><button class="btn" data-act="openscr">📺 Projector window kholo</button>
       <button class="btn alt" data-act="viewp">Player screen</button><button class="btn alt" data-act="viewr">Teams board</button></div></div>
     <div class="stats">Total ${players.length} · baaki <b>${pending.length}</b> · sold <b>${soldN}</b> · unsold <b>${unN}</b> ${players.length?"":" · (players load ho rahe hain...)"}</div>
-    <details class="box" ${setOpen?"open":""} data-det><summary>⚙ Settings (purse, base price, step)</summary>
+    <div class="stats" id="livestat" style="margin-top:-6px"></div>
+    <details class="box" ${setOpen?"open":""} data-det><summary>⚙ Settings (purse, base price, step, captain links)</summary>
       <div class="set">
         <div><label>Har team ka purse (₹)</label><input type="number" data-set="purse" value="${st.purse}"></div>
         <div><label>Base price (₹)</label><input type="number" data-set="base" value="${st.base}"></div>
         <div><label>Bid step (₹)</label><input type="number" data-set="step" value="${st.step}"></div>
         <div><label>Players per team (captain ke alawa)</label><input type="number" data-set="perTeam" value="${st.perTeam}"></div>
       </div>
+      <div style="margin-top:12px"><b style="color:var(--g)">📱 Captain links (har captain ko apna link bhejo)</b>
+        ${teams.map((t,i)=>`<div class="row" style="margin-top:6px"><b style="color:${t.color};min-width:90px">${esc(short(t.name))}</b><input readonly style="flex:1;min-width:180px;padding:6px;border-radius:8px;border:1px solid var(--p2);background:#10042a;color:#fff" value="${esc(capLink(t))}"><button class="btn alt" data-act="copylink" data-i="${i}">Copy</button></div>`).join("")}
+        <div class="row"><button class="btn alt" data-act="copyall">📋 Sab links copy (WhatsApp)</button><button class="btn alt" data-act="pass">🔑 Live share password</button></div></div>
       <div class="row"><button class="btn alt" data-act="reopen">Unsold wapas pool me</button><button class="btn alt" data-act="reload">Sheet se refresh</button><button class="btn bad" data-act="reset">Reset auction</button></div>
       <div class="hint">Rule: team ko hamesha itna paisa bachana padega ki baaki slots ko base price par bhar sake. Isliye "Max bid" limit dikhti hai.</div>
     </details>
@@ -382,12 +493,13 @@ function runSpin(){
   step();
 }
 function render(){
-  $app.innerHTML = IS_SCREEN ? screenHTML() : controlHTML();
+  $app.innerHTML = IS_CAPTAIN ? captainHTML() : IS_SCREEN ? screenHTML() : controlHTML();
   wirePhotos();
   if(IS_SCREEN && S.spin) runSpin();
+  if(!IS_SCREEN && !IS_CAPTAIN) updLive();
 }
 $app.addEventListener("click", e=>{
-  const b=e.target.closest("[data-act]"); if(!b||IS_SCREEN) return; const d=b.dataset;
+  const b=e.target.closest("[data-act]"); if(!b||IS_SCREEN||IS_CAPTAIN) return; const d=b.dataset;
   switch(d.act){
     case "pick": pick(d.k); break;
     case "random": randomNext(); break;
@@ -402,6 +514,9 @@ $app.addEventListener("click", e=>{
     case "reopen": reopenUnsold(); break;
     case "reset": resetAll(); break;
     case "reload": loadData().then(()=>{render();toast("Sheet se refresh ho gaya");}); break;
+    case "pass": setPass(); break;
+    case "copylink": navigator.clipboard.writeText(capLink(teams[+d.i])).then(()=>toast("Link copy ho gaya")); break;
+    case "copyall": navigator.clipboard.writeText("SRPL Season 4 – Captain links\n\n"+teams.map(t=>`${short(t.name)} (${t.captain}): ${capLink(t)}`).join("\n")).then(()=>toast("Sab links copy ho gaye")); break;
     case "viewp": S.view="player"; save(); render(); break;
     case "viewr": S.view="rosters"; save(); render(); break;
     case "openscr": window.open(location.pathname+"?view=screen","srpl_screen","width=1280,height=720"); break;
@@ -413,10 +528,13 @@ $app.addEventListener("change", e=>{
   const i=e.target.closest("[data-set]"); if(!i) return;
   const v=parseInt(i.value,10); if(!isNaN(v)&&v>=0){ S.settings[i.dataset.set]=v; save(); render(); }
 });
-$app.addEventListener("toggle", e=>{ if(e.target.matches("[data-det]")) setOpen=e.target.open; }, true);
-window.addEventListener("storage", e=>{ if(e.key===K){ S=loadState(); render(); } });
+$app.addEventListener("toggle", e=>{
+  if(e.target.matches("[data-det]")) setOpen=e.target.open;
+  else if(e.target.matches(".cdet")){ const k=e.target.dataset.k; e.target.open ? openDet.add(k) : openDet.delete(k); }
+}, true);
+window.addEventListener("storage", e=>{ if(e.key===K && !IS_CAPTAIN){ S=loadState(); render(); } });
 document.addEventListener("keydown", e=>{
-  if(IS_SCREEN || /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+  if(IS_SCREEN || IS_CAPTAIN || /INPUT|TEXTAREA/.test(e.target.tagName)) return;
   if(/^[1-6]$/.test(e.key)) bidTeam(+e.key-1);
   else if(e.key==="s"||e.key==="S") sold();
   else if(e.key==="u"||e.key==="U") unsold();
@@ -428,8 +546,10 @@ if(IS_SCREEN) document.addEventListener("dblclick", ()=>{ document.fullscreenEle
 window.SRPL = { get players(){ return players; }, render };   // debug / test ke liye
 render();
 loadData().then(()=>{
-  if(!IS_SCREEN && S.spin && Date.now()-S.spin.ts > SPIN_MS+2500) pick(S.spin.key);   // page refresh ke baad atka spin
+  if(!IS_SCREEN && !IS_CAPTAIN && S.spin && Date.now()-S.spin.ts > SPIN_MS+2500) pick(S.spin.key);   // page refresh ke baad atka spin
   render();
+  if(IS_CAPTAIN){ pollLive(); setInterval(pollLive, 4000); setInterval(()=>loadData(), 60000); }
+  else if(LIVE_URL) pushLive();
 });
 </script>
 </body>
