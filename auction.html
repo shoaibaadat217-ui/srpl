@@ -156,7 +156,7 @@ const PASS_KEY = "srpl_live_pass";
 
 /* ================= STATE ================= */
 let players = [], teams = [];
-const def = () => ({settings:{purse:10000, base:100, step:100, perTeam:6}, results:{}, log:[], cur:null, view:"player", stamp:null, mul:1});
+const def = () => ({settings:{purse:10000, base:100, step:100, perTeam:10}, results:{}, log:[], cur:null, view:"player", stamp:null, mul:1});
 function loadState(){ try{ const s = JSON.parse(localStorage.getItem(K)); if(s && s.settings) return Object.assign(def(), s); }catch(e){} return def(); }
 let S = loadState();
 const save = () => { localStorage.setItem(K, JSON.stringify(S)); pushLive(); };
