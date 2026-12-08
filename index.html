@@ -131,8 +131,13 @@ footer{text-align:center;padding:28px 16px;background:#0d031f;color:var(--m);fon
 <section id="contact">
   <h2>Contact</h2>
   <p style="margin-bottom:10px">Kuch poochna ho to organizer se WhatsApp par baat karo.</p>
-  <a class="btn" id="waBtn" href="#">WhatsApp Karo</a>
-  <a class="btn alt" id="mapBtn" href="#">Ground ka Map</a>
+  <div class="grid">
+    <div class="card team"><h3>Salman Shaikh</h3><p>+91 99670 11038</p>
+      <a class="btn" href="https://wa.me/919967011038">WhatsApp</a><a class="btn alt" href="tel:+919967011038">Call</a></div>
+    <div class="card team"><h3>Tausif Shaikh</h3><p>+91 90827 86390</p>
+      <a class="btn" href="https://wa.me/919082786390">WhatsApp</a><a class="btn alt" href="tel:+919082786390">Call</a></div>
+  </div>
+  <p style="margin-top:14px"><a class="btn alt" id="mapBtn" href="#">Ground ka Map</a></p>
 </section>
 
 <footer>
@@ -143,7 +148,7 @@ footer{text-align:center;padding:28px 16px;background:#0d031f;color:var(--m);fon
 <script>
 /* ================= YAHAN SE EDIT KARO ================= */
 const CONFIG = {
-  formLink:  "",              // Google Form ka link yahan daalo
+  formLink:  "https://docs.google.com/forms/d/e/1FAIpQLSe47U22J5jTQV-10CyBSV_1oeeEdXbldiBbG6st0LFLssHWfg/viewform",
   upiId:     "",              // jaise "name@upi"
   upiName:   "Star Boys",
   whatsapp:  "",              // number country code ke saath, jaise "919876543210"
@@ -185,7 +190,6 @@ if(CONFIG.upiId){
   $("upiBtn").href = `upi://pay?pa=${encodeURIComponent(CONFIG.upiId)}&pn=${encodeURIComponent(CONFIG.upiName)}&cu=INR`;
   $("upiNote").textContent = "UPI ID: " + CONFIG.upiId;
 } else { $("upiBtn").onclick = e => { e.preventDefault(); alert("UPI ID jald add hogi."); }; }
-$("waBtn").href = CONFIG.whatsapp ? "https://wa.me/" + CONFIG.whatsapp : "#contact";
 $("mapBtn").href = CONFIG.mapLink || "#contact";
 
 // countdown
