@@ -90,6 +90,11 @@ th{color:var(--g)}
 .stamp .who{font-size:6vh;font-weight:900;margin-top:2vh}
 .stamp .to{font-size:5.4vh;font-weight:900;margin-top:1vh}
 .stamp .amt{font-size:11vh;font-weight:900;color:var(--g)}
+.spinv{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;padding:0 3vw;text-align:center}
+.slotlbl{font-size:5vh;font-weight:900;color:#2a0a5e;background:var(--g);padding:.8vh 3vw;border-radius:5vh;letter-spacing:.15em}
+.reel{font-size:9vh;font-weight:900;width:92vw;padding:4vh 2vw;border:.8vh solid var(--g);border-radius:3vh;background:rgba(0,0,0,.45);box-shadow:0 0 6vh rgba(255,198,26,.35);line-height:1.1;min-height:22vh;display:grid;place-items:center}
+.reel.won{color:var(--ok);border-color:var(--ok);box-shadow:0 0 8vh rgba(46,229,157,.6);animation:pop .5s ease}
+.spinhint{font-size:3.4vh;color:var(--m)}
 .board{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:1.2vw;padding:1vh 2vw;overflow:hidden}
 .bt{background:#1a0840;border-top:.8vh solid var(--c);border-radius:1.2vh;padding:1vh 1.2vw;overflow:hidden}
 .bt h3{color:var(--c);font-size:3vh}
@@ -141,7 +146,7 @@ async function getTab(name){
   return parseCSV(await r.text());
 }
 const photoId = u => { const m = String(u).match(/[?&]id=([\w-]+)/) || String(u).match(/\/d\/([\w-]+)/); return m ? m[1] : ""; };
-const mkPlayers = rows => rows.map(r => ({key:(r[0]||"").trim().toLowerCase(), name:(r[0]||"").trim(), cat:(r[1]||"").trim(), jname:(r[3]||"").trim(), jnum:(r[4]||"").trim(), photo:photoId(r[5]||""), prev:(r[6]||"").trim()})).filter(p=>p.name);
+const mkPlayers = rows => rows.map(r => ({key:(r[0]||"").trim().toLowerCase(), name:(r[0]||"").trim(), cat:(r[1]||"").trim(), jname:(r[3]||"").trim(), jnum:(r[4]||"").trim(), photo:photoId(r[5]||""), prev:(r[6]||"").trim(), slot:(r[7]||"").trim().toUpperCase()})).filter(p=>p.name);
 const mkTeams = rows => rows.map((r,i) => ({name:(r[0]||"").trim(), captain:(r[1]||"").trim(), color:COLORS[i%COLORS.length]})).filter(t=>t.name);
 async function loadData(){
   try{
@@ -163,6 +168,20 @@ function tstat(t){
 }
 function maxBid(t){ const s=tstat(t), st=S.settings; return s.slots<=0 ? 0 : s.bal-(s.slots-1)*st.base; }
 const curPlayer = () => S.cur && players.find(p=>p.key===S.cur.key);
+
+/* ---- Slots (A, B ...) + Spin ---- */
+const slotOf = p => p.slot || "";
+const slotName = s => s || "Sab";
+function slotList(){ return [...new Set(players.map(slotOf))].sort((a,b)=> a===""?1 : b===""?-1 : a.localeCompare(b)); }
+const pendingIn = slot => players.filter(p=>!S.results[p.key] && slotOf(p)===slot);
+function activeSlot(){
+  const ls=slotList();
+  if(S.slot!=null && ls.includes(S.slot) && pendingIn(S.slot).length) return S.slot;
+  const f=ls.find(s=>pendingIn(s).length); return f!==undefined ? f : (ls[0]||"");
+}
+const SPIN_N = 45;
+const spinCum = (() => { const c=[]; let t=0; for(let i=0;i<SPIN_N;i++){ c.push(t); t += 30 + i*i*0.12; } return c; })();
+const SPIN_MS = spinCum[SPIN_N-1];
 const teamBy = n => teams.find(t=>t.name===n);
 
 /* ================= ACTIONS (control window) ================= */
@@ -177,12 +196,23 @@ const beep = () => snd(880,.12,"square",.12);
 const hammer = () => { snd(110,.25,"sawtooth",.5); snd(90,.3,"sawtooth",.5,.22); snd(660,.5,"triangle",.18,.5); snd(880,.5,"triangle",.18,.6); };
 let toastT; function toast(m){ const t=document.getElementById("toast"); t.textContent=m; t.classList.add("on"); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("on"),2200); }
 
-function pick(key){ S.cur={key, bid:0, team:null, hist:[]}; S.stamp=null; S.view="player"; save(); render(); }
+function pick(key){ S.spin=null; S.cur={key, bid:0, team:null, hist:[]}; S.stamp=null; S.view="player"; save(); render(); }
 function randomNext(){
-  const pool = players.filter(p=>!S.results[p.key]);
+  if(S.spin) return;
+  const prev = S.slot!=null ? S.slot : null, slot = activeSlot();
+  const pool = pendingIn(slot);
   if(!pool.length) return toast("Koi player baaki nahi");
-  pick(pool[Math.floor(Math.random()*pool.length)].key);
+  if(prev!==null && prev!==slot) toast(`Slot ${slotName(prev)} khatam, ab Slot ${slotName(slot)}`);
+  else if(S.slot==null && S.lastSlot!==undefined && S.lastSlot!==slot) toast(`Ab Slot ${slotName(slot)} ka spin`);
+  S.lastSlot=slot;
+  const win = pool[Math.floor(Math.random()*pool.length)];
+  const seq=[]; for(let i=0;i<SPIN_N-1;i++) seq.push(pool[Math.floor(Math.random()*pool.length)].name); seq.push(win.name);
+  S.spin={ts:Date.now(), slot, seq, key:win.key}; S.cur=null; S.stamp=null; S.view="player"; save(); render();
+  spinCum.forEach((t,i)=>setTimeout(()=>snd(300+i*14,.05,"square",.08), t));
+  setTimeout(()=>snd(660,.4,"triangle",.2), SPIN_MS+80);
+  setTimeout(()=>{ if(S.spin && S.spin.key===win.key) pick(win.key); }, SPIN_MS+1800);
 }
+function setSlot(s){ S.slot = s==="__auto" ? null : s; save(); render(); }
 function bidTeam(i){
   const t = teams[i]; if(!t||!S.cur) return;
   const st = S.settings;
@@ -242,14 +272,16 @@ function wirePhotos(){ $app.querySelectorAll("img[data-fb]").forEach(im=>{
 function screenHTML(){
   const c=S.cur, p=curPlayer(), st=S.settings;
   let main;
-  if(S.view==="rosters"){
+  if(S.spin){
+    main = `<div class="spinv"><div class="slotlbl">SLOT ${esc(slotName(S.spin.slot))} · SPIN</div><div id="reel" class="reel">${esc(S.spin.seq[0])}</div><div class="spinhint">Kiska number aayega...</div></div>`;
+  } else if(S.view==="rosters"){
     main = `<div class="board">${teams.map(t=>{ const s=tstat(t); return `<div class="bt" style="--c:${t.color}"><h3>${esc(short(t.name))}</h3><div class="cap">Captain: ${esc(t.captain)}</div><ul>${s.sold.map(x=>`<li><span>${esc(x.p.name)}</span><span>${inr(x.price)}</span></li>`).join("")||"<li><span>—</span><span></span></li>"}</ul><div class="left">Bacha: <b>${inr(s.bal)}</b> · ${s.count}/${st.perTeam}</div></div>`; }).join("")}</div>`;
   } else if(c && p){
     const lead = c.team && teamBy(c.team);
     main = `<div class="main">
       <div class="pic">${photoHTML(p)}</div>
       <div class="info">
-        ${p.cat?`<div class="cat">${esc(p.cat)}</div>`:""}
+        <div style="display:flex;gap:1.5vw;align-items:center">${p.cat?`<div class="cat">${esc(p.cat)}</div>`:""}${p.slot?`<div class="cat" style="background:#fff">SLOT ${esc(p.slot)}</div>`:""}</div>
         <div class="pname">${esc(p.name)}</div>
         <div class="pmeta">${p.jname?`Jersey: <b>${esc(p.jname)}</b>`:""}${p.jnum?` &nbsp;#${esc(p.jnum)}`:""}${p.prev?` &nbsp;·&nbsp; Pichhla team: <b>${esc(p.prev)}</b>`:""}</div>
         <div class="bidbox"><small>${c.team?"CURRENT BID":"BASE PRICE"}</small>
@@ -296,11 +328,11 @@ function controlHTML(){
     <div class="row">
       <button class="btn ok" data-act="sold" ${c.team?"":"disabled"}>🔨 SOLD</button>
       <button class="btn bad" data-act="unsold">✖ UNSOLD</button>
-      <button class="btn alt" data-act="random">🎲 Skip → random</button>
+      <button class="btn alt" data-act="random">🎡 Skip → naya spin</button>
     </div>
     <div class="hint">Shortcut: 1-6 = team bid · S = Sold · U = Unsold · Backspace = bid undo · N = random next</div>`
   : `<div class="row" style="margin-top:0">
-      <button class="btn" data-act="random" ${pending.length?"":"disabled"}>🎲 Random next player</button>
+      <button class="btn" style="font-size:20px;padding:14px 22px" data-act="random" ${pending.length&&!S.spin?"":"disabled"}>${S.spin?"🎡 Spin chal raha hai...":`🎡 SPIN – Slot ${esc(slotName(activeSlot()))}`}</button>
       <button class="btn alt" data-act="undolast">↩ Last result undo</button>
     </div><div class="hint">Ya neeche list me se kisi player par click karke seedha usko auction par lao.</div>`;
   return `<div class="ctl">
@@ -318,9 +350,12 @@ function controlHTML(){
       <div class="row"><button class="btn alt" data-act="reopen">Unsold wapas pool me</button><button class="btn alt" data-act="reload">Sheet se refresh</button><button class="btn bad" data-act="reset">Reset auction</button></div>
       <div class="hint">Rule: team ko hamesha itna paisa bachana padega ki baaki slots ko base price par bhar sake. Isliye "Max bid" limit dikhti hai.</div>
     </details>
-    <div class="box">${nowHTML}</div>
+    <div class="box"><div class="row" style="margin:0 0 10px"><span class="meta">Slot:</span>
+      <button class="chip ${S.slot==null?"on":""}" data-act="slot" data-s="__auto">Auto (${esc(slotName(activeSlot()))})</button>
+      ${slotList().map(s=>`<button class="chip ${S.slot===s?"on":""}" data-act="slot" data-s="${esc(s)}">${esc(slotName(s))} · ${pendingIn(s).length} baaki</button>`).join("")}</div>
+      ${nowHTML}</div>
     <div class="box"><b style="color:var(--g)">Baaki players (${pending.length})</b>
-      <div class="list" style="margin-top:8px">${pending.map(x=>`<button class="li" data-act="pick" data-k="${esc(x.key)}">${esc(x.name)}<small>${esc(x.cat)} ${x.jnum?"#"+esc(x.jnum):""}</small></button>`).join("")||"<span class=meta>Sab ho gaye 🎉</span>"}</div></div>
+      <div class="list" style="margin-top:8px">${pending.map(x=>`<button class="li" data-act="pick" data-k="${esc(x.key)}">${esc(x.name)}<small>${x.slot?"Slot "+esc(x.slot)+" · ":""}${esc(x.cat)} ${x.jnum?"#"+esc(x.jnum):""}</small></button>`).join("")||"<span class=meta>Sab ho gaye 🎉</span>"}</div></div>
     <div class="box"><b style="color:var(--g)">Teams</b>
       <table><tr><th>Team</th><th>Captain</th><th>Players</th><th>Bacha</th></tr>
       ${teams.map(t=>{ const s=tstat(t); return `<tr><td style="color:${t.color}"><b>${esc(short(t.name))}</b></td><td>${esc(t.captain)}</td><td>${s.sold.map(x=>`${esc(x.p.name)} (${inr(x.price)})`).join(", ")||"—"}</td><td>${inr(s.bal)}</td></tr>`; }).join("")}</table>
@@ -330,15 +365,30 @@ function controlHTML(){
 
 /* ================= RENDER + EVENTS ================= */
 let lastBid = null;
+let raf;
+function runSpin(){
+  cancelAnimationFrame(raf);
+  const el=document.getElementById("reel"); if(!el||!S.spin) return;
+  const sp=S.spin;
+  const step=()=>{
+    const e=Date.now()-sp.ts; let i=0; while(i<SPIN_N-1 && spinCum[i+1]<=e) i++;
+    if(el.textContent!==sp.seq[i]) el.textContent=sp.seq[i];
+    if(i===SPIN_N-1){ el.classList.add("won"); return; }
+    raf=requestAnimationFrame(step);
+  };
+  step();
+}
 function render(){
   $app.innerHTML = IS_SCREEN ? screenHTML() : controlHTML();
   wirePhotos();
+  if(IS_SCREEN && S.spin) runSpin();
 }
 $app.addEventListener("click", e=>{
   const b=e.target.closest("[data-act]"); if(!b||IS_SCREEN) return; const d=b.dataset;
   switch(d.act){
     case "pick": pick(d.k); break;
     case "random": randomNext(); break;
+    case "slot": setSlot(d.s); break;
     case "bid": bidTeam(+d.i); break;
     case "mul": S.mul=+d.m; save(); render(); break;
     case "undobid": undoBid(); break;
@@ -372,8 +422,12 @@ document.addEventListener("keydown", e=>{
 });
 if(IS_SCREEN) document.addEventListener("dblclick", ()=>{ document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); });
 
+window.SRPL = { get players(){ return players; }, render };   // debug / test ke liye
 render();
-loadData().then(render);
+loadData().then(()=>{
+  if(!IS_SCREEN && S.spin && Date.now()-S.spin.ts > SPIN_MS+2500) pick(S.spin.key);   // page refresh ke baad atka spin
+  render();
+});
 </script>
 </body>
 </html>
