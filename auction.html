@@ -144,6 +144,8 @@ th{color:var(--g)}
 #lf input{width:100%;padding:12px;border-radius:10px;border:1px solid #4a1a9e;background:#10042a;color:#fff;font-size:16px;margin-bottom:10px}
 #lf button{width:100%;padding:12px;border:0;border-radius:10px;background:linear-gradient(#ffc61a,#ff9d00);color:#2a0a5e;font-weight:800;font-size:16px}
 #lerr{color:#ff5470;margin-top:10px;font-size:14px;min-height:18px}
+.tlg{border-radius:22%;object-fit:cover;vertical-align:middle;margin-right:8px;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.18)}
+.bidteam .tlg,.to .tlg{margin-right:14px}
 </style>
 </head>
 <body>
@@ -245,6 +247,7 @@ const $app = document.getElementById("app");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const inr = n => "₹" + Number(n).toLocaleString("en-IN");
 const short = n => n.replace(/^Sahakar Road'?s\s*/i, "");
+const lg = (n,px=30) => `<img class="tlg" src="logos/${encodeURIComponent(short(n).toLowerCase())}.jpg" style="width:${px}px;height:${px}px" alt="" onerror="this.remove()">`;
 
 /* ================= DATA (Google Sheet) ================= */
 function parseCSV(text){
@@ -396,7 +399,7 @@ function screenHTML(){
   if(S.spin){
     main = `<div class="spinv"><div class="slotlbl">SLOT ${esc(slotName(S.spin.slot))} · SPIN</div><div id="reel" class="reel">${esc(S.spin.seq[0])}</div><div class="spinhint">Kiska number aayega...</div></div>`;
   } else if(S.view==="rosters"){
-    main = `<div class="board">${teams.map(t=>{ const s=tstat(t); return `<div class="bt" style="--c:${t.color}"><h3>${esc(short(t.name))}</h3><div class="cap">Captain: ${esc(t.captain)}</div><ul>${s.sold.map(x=>`<li><span>${esc(x.p.name)}</span><span>${inr(x.price)}</span></li>`).join("")||"<li><span>—</span><span></span></li>"}</ul><div class="left">Bacha: <b>${inr(s.bal)}</b> · ${s.count}/${st.perTeam}</div></div>`; }).join("")}</div>`;
+    main = `<div class="board">${teams.map(t=>{ const s=tstat(t); return `<div class="bt" style="--c:${t.color}"><h3>${lg(t.name,40)}${esc(short(t.name))}</h3><div class="cap">Captain: ${esc(t.captain)}</div><ul>${s.sold.map(x=>`<li><span>${esc(x.p.name)}</span><span>${inr(x.price)}</span></li>`).join("")||"<li><span>—</span><span></span></li>"}</ul><div class="left">Bacha: <b>${inr(s.bal)}</b> · ${s.count}/${st.perTeam}</div></div>`; }).join("")}</div>`;
   } else if(c && p){
     const lead = c.team && teamBy(c.team);
     main = `<div class="main">
@@ -407,18 +410,18 @@ function screenHTML(){
         <div class="pmeta">${p.jname?`Jersey: <b>${esc(p.jname)}</b>`:""}${p.jnum?` &nbsp;#${esc(p.jnum)}`:""}${p.prev?` &nbsp;·&nbsp; Pichhla team: <b>${esc(p.prev)}</b>`:""}</div>
         <div class="bidbox"><small>${c.team?"CURRENT BID":"BASE PRICE"}</small>
           <div class="bidamt pop" key="${c.bid}">${inr(c.team?c.bid:st.base)}</div>
-          <div class="bidteam" style="color:${lead?lead.color:"#cdb8ff"}">${lead?esc(short(lead.name)):"Koi bid nahi..."}</div></div>
+          <div class="bidteam" style="color:${lead?lead.color:"#cdb8ff"}">${lead?lg(lead.name,64)+esc(short(lead.name)):"Koi bid nahi..."}</div></div>
       </div></div>`;
   } else if(S.stamp){
     const z=S.stamp, tm=z.team&&teamBy(z.team);
     main = `<div class="stamp"><div class="pic">${photoHTML({name:z.name,photo:z.photo})}</div><div>
       <div class="big ${z.type==="sold"?"":"un"}">${z.type==="sold"?"SOLD!":"UNSOLD"}</div>
       <div class="who">${esc(z.name)}</div>
-      ${z.type==="sold"?`<div class="to" style="color:${tm?tm.color:"#fff"}">→ ${esc(short(z.team))}</div><div class="amt">${inr(z.price)}</div>`:""}</div></div>`;
+      ${z.type==="sold"?`<div class="to" style="color:${tm?tm.color:"#fff"}">→ ${lg(z.team,72)}${esc(short(z.team))}</div><div class="amt">${inr(z.price)}</div>`:""}</div></div>`;
   } else {
     main = `<div class="idle"><div><img src="logo.png" alt=""><h1>SRPL SEASON 4</h1><p>Player Auction · agla player aa raha hai...</p></div></div>`;
   }
-  const strip = teams.map(t=>{ const s=tstat(t); return `<div class="sc ${c&&c.team===t.name?"lead":""}" style="--c:${t.color}"><b>${esc(short(t.name))}</b><span>${inr(s.bal)}</span><small>${s.count}/${st.perTeam} players</small></div>`; }).join("");
+  const strip = teams.map(t=>{ const s=tstat(t); return `<div class="sc ${c&&c.team===t.name?"lead":""}" style="--c:${t.color}"><b>${lg(t.name,26)}${esc(short(t.name))}</b><span>${inr(s.bal)}</span><small>${s.count}/${st.perTeam} players</small></div>`; }).join("");
   return `<div class="scr"><div class="top"><img src="logo.png" alt=""><div class="t">STAR BOYS PREMIER LEAGUE · SEASON 4 · AUCTION</div></div>${main}<div class="strip">${strip}</div></div>`;
 }
 
@@ -427,7 +430,7 @@ let remoteTs = 0, lastOk = 0, openDet = new Set();
 function captainHTML(){
   const st = S.settings;
   const me = teams.find(x => short(x.name).toLowerCase() === MYTEAM.toLowerCase());
-  if(!me) return `<div class="cp"><h1 class="cph">🏏 SRPL Auction</h1><div class="cbox">Apni team chuno:${teams.map(t=>`<p style="margin-top:10px"><a class="btn" style="display:block;text-align:center;text-decoration:none;border:2px solid ${t.color}" href="?view=captain&team=${encodeURIComponent(short(t.name))}">${esc(short(t.name))} (${esc(t.captain)})</a></p>`).join("")||"<p>Teams load ho rahi hain...</p>"}</div></div>`;
+  if(!me) return `<div class="cp"><h1 class="cph">🏏 SRPL Auction</h1><div class="cbox">Apni team chuno:${teams.map(t=>`<p style="margin-top:10px"><a class="btn" style="display:block;text-align:center;text-decoration:none;border:2px solid ${t.color}" href="?view=captain&team=${encodeURIComponent(short(t.name))}">${lg(t.name,28)}${esc(short(t.name))} (${esc(t.captain)})</a></p>`).join("")||"<p>Teams load ho rahi hain...</p>"}</div></div>`;
   const s = tstat(me), c = S.cur, p = curPlayer();
   const live = Date.now()-lastOk < 15000;
   const pending = players.filter(x=>!S.results[x.key]);
@@ -446,11 +449,11 @@ function captainHTML(){
   } else now = `<div class="cnow"><b>Agla player aa raha hai...</b></div>`;
   const mine = s.sold.map(x=>`<div class="crow">${x.p.photo?`<span class="cth">${photoHTML(x.p)}</span>`:""}<span style="flex:1">${esc(x.p.name)}<small>${esc(x.p.cat||"")}</small></span><b>${inr(x.price)}</b></div>`).join("") || `<div class="cm">Abhi koi player nahi liya.</div>`;
   const others = teams.map(t=>{ const q=tstat(t); const isMe=t.name===me.name;
-    return `<details class="cdet" data-k="${esc(t.name)}" ${openDet.has(t.name)?"open":""}><summary style="border-left:5px solid ${t.color}"><span style="flex:1"><b style="color:${t.color}">${esc(short(t.name))}</b>${isMe?" (aap)":""}<small>C: ${esc(t.captain)}</small></span><span style="text-align:right"><b>${inr(q.bal)}</b><small>${q.count}/${st.perTeam} players</small></span></summary>
+    return `<details class="cdet" data-k="${esc(t.name)}" ${openDet.has(t.name)?"open":""}><summary style="border-left:5px solid ${t.color}"><span style="flex:1"><b style="color:${t.color}">${lg(t.name,26)}${esc(short(t.name))}</b>${isMe?" (aap)":""}<small>C: ${esc(t.captain)}</small></span><span style="text-align:right"><b>${inr(q.bal)}</b><small>${q.count}/${st.perTeam} players</small></span></summary>
       <div class="cdb">${q.sold.map(x=>`<div class="crow"><span style="flex:1">${esc(x.p.name)}</span><b>${inr(x.price)}</b></div>`).join("")||"<div class=cm>—</div>"}</div></details>`; }).join("");
   const slots = slotList().map(sl=>{ const list=pendingIn(sl); return list.length?`<div class="cm" style="margin-top:8px"><b style="color:var(--g)">Slot ${esc(slotName(sl))} (${list.length})</b></div><div class="cchips">${list.map(x=>`<span>${esc(x.name)}<small>${esc(x.cat)}</small></span>`).join("")}</div>`:""; }).join("");
   return `<div class="cp">
-    <div class="cph2" style="--c:${me.color}"><div><h1>🏏 ${esc(short(me.name))}</h1><div class="cm">Captain: ${esc(me.captain)}</div></div>
+    <div class="cph2" style="--c:${me.color}"><div><h1>${lg(me.name,38)}${esc(short(me.name))}</h1><div class="cm">Captain: ${esc(me.captain)}</div></div>
       <div class="cm" style="text-align:right">${live?"🟢 Live":"🟠 Connecting..."}<br><small>${remoteTs?new Date(remoteTs).toLocaleTimeString("en-IN"):""}</small></div></div>
     <div class="cstats"><div><small>Bacha purse</small><b>${inr(s.bal)}</b></div><div><small>Players</small><b>${s.count}/${st.perTeam}</b></div><div><small>Max bid</small><b>${inr(Math.max(0,maxBid(me)))}</b></div></div>
     <div class="cbox"><div class="ct">Abhi auction me</div>${now}</div>
@@ -487,7 +490,7 @@ function controlHTML(){
       <button class="btn alt" data-act="manual">✎ Price set</button>
     </div>
     <div class="teams">${teams.map((t,i)=>{ const s=tstat(t), mb=maxBid(t), dis=s.slots<=0 || (c.team!==t.name && nextBid>mb);
-      return `<button class="tb ${c.team===t.name?"lead":""}" style="--c:${t.color}" data-act="bid" data-i="${i}" ${dis?"disabled":""}><b>${i+1}. ${esc(short(t.name))}</b><small>Bacha ${inr(s.bal)} · ${s.count}/${st.perTeam}</small><small>Max bid ${inr(Math.max(0,mb))}</small></button>`; }).join("")}</div>
+      return `<button class="tb ${c.team===t.name?"lead":""}" style="--c:${t.color}" data-act="bid" data-i="${i}" ${dis?"disabled":""}><b>${lg(t.name,22)}${i+1}. ${esc(short(t.name))}</b><small>Bacha ${inr(s.bal)} · ${s.count}/${st.perTeam}</small><small>Max bid ${inr(Math.max(0,mb))}</small></button>`; }).join("")}</div>
     <div class="row">
       <button class="btn ok" data-act="sold" ${c.team?"":"disabled"}>🔨 SOLD</button>
       <button class="btn bad" data-act="unsold">✖ UNSOLD</button>

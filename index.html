@@ -49,6 +49,7 @@ ul.l li{padding:6px 0 6px 26px;position:relative}
 ul.l li::before{content:"★";position:absolute;left:0;color:var(--g)}
 .note{color:var(--m);font-size:13px;margin-top:6px}
 footer{text-align:center;padding:28px 16px;background:#0d031f;color:var(--m);font-size:14px;border-top:2px solid var(--g)}
+.tlg{border-radius:22%;object-fit:cover;vertical-align:middle;margin-right:7px;box-shadow:0 0 0 1px rgba(255,255,255,.2)}
 </style>
 </head>
 <body>
@@ -250,20 +251,21 @@ async function loadSheet(){
   }catch(e){ console.warn("Sheet load failed, built-in data use ho raha hai", e); }
 }
 
+const lg = (n,px=34) => `<img class="tlg" src="logos/${encodeURIComponent(sn(n).toLowerCase())}.jpg" style="width:${px}px;height:${px}px" alt="" onerror="this.remove()">`;
 const sn = n => String(n).replace(/^Sahakar Road's\s+/i,"").trim();
 const same = (a,b) => sn(a).toLowerCase()===sn(b).toLowerCase();
 
 function render(){
   // teams
   $("teamGrid").innerHTML = teams.map(t =>
-    `<div class="card team"><h3>${esc(t.name)}</h3><p>Captain: ${esc(t.captain)}</p></div>`).join("");
+    `<div class="card team"><div style="margin-bottom:8px">${lg(t.name,120)}</div><h3>${esc(t.name)}</h3><p>Captain: ${esc(t.captain)}</p></div>`).join("");
 
   // fixtures: ek time slot me 1 ya 2 match (Turf A / Turf B)
   const slots = []; matches.forEach(m => { let s = slots.find(x=>x.t===m.t); if(!s){ s={t:m.t,list:[]}; slots.push(s); } s.list.push(m); });
   $("fixList").innerHTML = `<div class="grid" style="grid-template-columns:1fr">` + slots.map(sl => {
     const rows = sl.list.map(m => {
       const res = m.winner ? `<div class="res">✅ ${esc(sn(m.winner))} jeeti ${m.score?"("+esc(m.score)+")":""}</div>` : "";
-      return `<div style="margin:4px 0"><div class="note" style="margin:0">${esc(m.label||"")}</div><b>${esc(sn(m.a))}</b> vs <b>${esc(sn(m.b))}</b>${res}</div>`;
+      return `<div style="margin:4px 0"><div class="note" style="margin:0">${esc(m.label||"")}</div>${lg(m.a,26)}<b>${esc(sn(m.a))}</b> <span style="opacity:.7">vs</span> ${lg(m.b,26)}<b>${esc(sn(m.b))}</b>${res}</div>`;
     }).join("");
     return `<div class="card m"><div class="tm">${esc(sl.t)}</div><div class="vs">${rows}</div></div>`;
   }).join("") + `</div>`;
@@ -280,7 +282,7 @@ function table(){
     return {n:sn(t.name), p:played.length, w, l:played.length-w, pts:w*2};
   }).sort((x,y)=>y.pts-x.pts || y.w-x.w);
   return `<table><tr><th>Team</th><th>M</th><th>W</th><th>L</th><th>Pts</th></tr>` +
-    rows.map((r,i)=>`<tr class="${i<4?'q':''}"><td>${esc(r.n)}</td><td>${r.p}</td><td>${r.w}</td><td>${r.l}</td><td><b>${r.pts}</b></td></tr>`).join("") + `</table>`;
+    rows.map((r,i)=>`<tr class="${i<4?'q':''}"><td>${lg(r.n,24)}${esc(r.n)}</td><td>${r.p}</td><td>${r.w}</td><td>${r.l}</td><td><b>${r.pts}</b></td></tr>`).join("") + `</table>`;
 }
 render();
 loadSheet().then(render);
