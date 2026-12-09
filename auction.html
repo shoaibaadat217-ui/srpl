@@ -195,7 +195,8 @@ const PASS_KEY = "srpl_live_pass";
 /* ================= STATE ================= */
 let players = [], teams = [];
 const def = () => ({settings:{purse:10000, base:100, step:100, perTeam:10}, results:{}, log:[], cur:null, view:"player", stamp:null, mul:1});
-function loadState(){ try{ const s = JSON.parse(localStorage.getItem(K)); if(s && s.settings) return Object.assign(def(), s); }catch(e){} return def(); }
+const fixSet = st => { if(st && st.settings && st.settings.perTeam===6) st.settings.perTeam=10; return st; };   // purani 6 wali setting -> 11 players (captain + 10)
+function loadState(){ try{ const s = JSON.parse(localStorage.getItem(K)); if(s && s.settings) return fixSet(Object.assign(def(), s)); }catch(e){} return def(); }
 let S = loadState();
 const save = () => { localStorage.setItem(K, JSON.stringify(S)); pushLive(); };
 
@@ -232,8 +233,8 @@ async function pullLive(force){
     if(!st||!st.settings) return false;
     if(!force && !(st.ts > (S.syncTs||0) && st.ts !== lastPushTs)) return false;
     const spinOld = st.spin && Date.now()-st.spin.ts > SPIN_MS+2500;
-    S = Object.assign(def(), S, {settings:st.settings, results:st.results||{}, cur:st.cur?Object.assign({hist:[]},st.cur):null,
-      spin:spinOld?null:(st.spin||null), stamp:st.stamp||null, log:st.log||[], mul:st.mul||1, view:st.view||"player", syncTs:st.ts});
+    S = fixSet(Object.assign(def(), S, {settings:st.settings, results:st.results||{}, cur:st.cur?Object.assign({hist:[]},st.cur):null,
+      spin:spinOld?null:(st.spin||null), stamp:st.stamp||null, log:st.log||[], mul:st.mul||1, view:st.view||"player", syncTs:st.ts}));
     localStorage.setItem(K, JSON.stringify(S));
     return true;
   }catch(e){ return false; }
@@ -458,7 +459,7 @@ function captainHTML(){
     <div class="cm" style="text-align:center;margin:10px">Ye page khud update hota hai. Bid sirf auctioneer lagata hai.</div></div>`;
 }
 async function pollLive(){
-  try{ const rows=await getTab("Live"); const st=JSON.parse(rows[0][0]); remoteTs=st.ts||0; S=Object.assign(def(),st,{log:[]}); lastOk=Date.now(); }catch(e){}
+  try{ const rows=await getTab("Live"); const st=JSON.parse(rows[0][0]); remoteTs=st.ts||0; S=fixSet(Object.assign(def(),st,{log:[]})); lastOk=Date.now(); }catch(e){}
   render();
 }
 
