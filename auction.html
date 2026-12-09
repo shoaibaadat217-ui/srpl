@@ -164,10 +164,10 @@ th{color:var(--g)}
   </form>
 </div>
 <script>
-/* Login gate: sirf control/projector ke liye. Captain link (?view=captain) bina login ke chalta hai. */
+/* Login gate: sirf control/projector ke liye. Captain link (?view=captain) aur live screen (?view=screen) bina login ke chalte hain. */
 (function(){
   const HASH="87f4457e93315e65c916ca9b089fed40820f49b7cd189db5813d43e276a99fae", AK="srpl_auth_v1";
-  const cap = new URLSearchParams(location.search).get("view")==="captain";
+  const cap = /^(captain|screen)$/.test(new URLSearchParams(location.search).get("view")||"");
   window.__AUTH_OK = cap || localStorage.getItem(AK)===HASH;
   if(window.__AUTH_OK) return;
   const box=document.getElementById("login"); box.style.display="flex";
