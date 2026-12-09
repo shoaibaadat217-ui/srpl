@@ -142,12 +142,13 @@ footer{text-align:center;padding:28px 16px;background:#0d031f;color:var(--m);fon
     <div class="card team"><h3>Tausif Shaikh</h3><p>+91 90827 86390</p>
       <a class="btn" href="https://wa.me/919082786390">WhatsApp</a><a class="btn alt" href="tel:+919082786390">Call</a></div>
   </div>
-  <p style="margin-top:14px"><a class="btn alt" id="mapBtn" href="#">Ground ka Map</a></p>
+  <p style="margin-top:14px"><a class="btn alt" id="mapBtn" href="#">Ground ka Map</a> <a class="btn alt" href="https://www.instagram.com/srpl_season_4" target="_blank" rel="noopener">📸 Instagram @srpl_season_4</a></p>
 </section>
 
 <footer>
   ★ Organized by Star Boys and Team ★<br>
-  Star Boys Premier League – Season 4 · 24 December 2026
+  Star Boys Premier League – Season 4 · 24 December 2026<br>
+  <a href="https://www.instagram.com/srpl_season_4" target="_blank" rel="noopener" style="color:var(--g)">📸 Instagram: @srpl_season_4</a>
 </footer>
 
 <script>
@@ -252,13 +253,14 @@ async function loadSheet(){
 }
 
 const lg = (n,px=34) => `<img class="tlg" src="logos/${encodeURIComponent(sn(n).toLowerCase())}.jpg" style="width:${px}px;height:${px}px" alt="" onerror="this.remove()">`;
+const CPRICE = {nawab:1500, kings:1500, royal:1500, prince:1500};   // Sultan aur Maharaja ka nahi
 const sn = n => String(n).replace(/^Sahakar Road's\s+/i,"").trim();
 const same = (a,b) => sn(a).toLowerCase()===sn(b).toLowerCase();
 
 function render(){
   // teams
   $("teamGrid").innerHTML = teams.map(t =>
-    `<div class="card team"><div style="margin-bottom:8px">${lg(t.name,120)}</div><h3>${esc(t.name)}</h3><p>Captain: ${esc(t.captain)}</p></div>`).join("");
+    `<div class="card team"><div style="margin-bottom:8px">${lg(t.name,120)}</div><h3>${esc(t.name)}</h3><p>Captain: ${esc(t.captain)}</p>${CPRICE[sn(t.name).toLowerCase()]?`<p style="font-size:12px;opacity:.75;margin-top:4px">Captain Price: ₹${CPRICE[sn(t.name).toLowerCase()].toLocaleString("en-IN")}</p>`:""}</div>`).join("");
 
   // fixtures: ek time slot me 1 ya 2 match (Turf A / Turf B)
   const slots = []; matches.forEach(m => { let s = slots.find(x=>x.t===m.t); if(!s){ s={t:m.t,list:[]}; slots.push(s); } s.list.push(m); });

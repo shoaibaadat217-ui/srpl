@@ -245,6 +245,7 @@ function setPass(){ const p=prompt("Live share password (jo Apps Script me hai):
 const capLink = t => location.origin+location.pathname+"?view=captain&team="+encodeURIComponent(short(t.name));
 const $app = document.getElementById("app");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const stepAt = (bid,st) => bid>=20000 ? Math.max(1,Math.round(st.step/2)) : st.step;   // 20,000 ke baad step aadha (1000 -> 500)
 const inr = n => "₹" + Number(n).toLocaleString("en-IN");
 const short = n => n.replace(/^Sahakar Road'?s\s*/i, "");
 const lg = (n,px=30) => `<img class="tlg" src="logos/${encodeURIComponent(short(n).toLowerCase())}.jpg" style="width:${px}px;height:${px}px" alt="" onerror="this.remove()">`;
@@ -340,7 +341,7 @@ function bidTeam(i){
   const t = teams[i]; if(!t||!S.cur) return;
   const st = S.settings;
   if(S.cur.team===t.name) return toast(short(t.name)+" pehle se highest bidder hai");
-  const nb = S.cur.team==null ? st.base : S.cur.bid + st.step*S.mul;
+  const nb = S.cur.team==null ? st.base : S.cur.bid + stepAt(S.cur.bid,st)*S.mul;
   if(nb > maxBid(t)) return toast(`${short(t.name)} ki limit ${inr(Math.max(0,maxBid(t)))} hai`);
   S.cur.hist.push({bid:S.cur.bid, team:S.cur.team}); S.cur.bid=nb; S.cur.team=t.name; save(); beep(); render();
 }
@@ -473,7 +474,7 @@ function controlHTML(){
   const c=S.cur, p=curPlayer(), st=S.settings;
   const pending=players.filter(x=>!S.results[x.key]);
   const soldN=Object.values(S.results).filter(v=>v.status==="sold").length, unN=Object.values(S.results).filter(v=>v.status==="unsold").length;
-  const nextBid = c ? (c.team==null ? st.base : c.bid+st.step*S.mul) : 0;
+  const nextBid = c ? (c.team==null ? st.base : c.bid+stepAt(c.bid,st)*S.mul) : 0;
   const nowHTML = p ? `
     <div class="now">
       <div class="ph">${photoHTML(p)}</div>
@@ -485,7 +486,7 @@ function controlHTML(){
     </div>
     <div class="row">
       <span class="meta">Raise:</span>
-      ${[1,2,5,10].map(m=>`<button class="chip ${S.mul===m?"on":""}" data-act="mul" data-m="${m}">+${inr(st.step*m)}</button>`).join("")}
+      ${[1,2,5,10].map(m=>`<button class="chip ${S.mul===m?"on":""}" data-act="mul" data-m="${m}">+${inr(stepAt(c.team==null?st.base:c.bid,st)*m)}</button>`).join("")}
       <button class="btn alt" data-act="undobid">↩ Bid undo</button>
       <button class="btn alt" data-act="manual">✎ Price set</button>
     </div>
