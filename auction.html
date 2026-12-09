@@ -136,13 +136,51 @@ th{color:var(--g)}
 .bt li{list-style:none;font-size:2.4vh;display:flex;justify-content:space-between;gap:1vw;padding:.3vh 0;border-bottom:1px solid rgba(255,255,255,.1)}
 .bt li span:last-child{color:var(--g);font-weight:800}
 .bt .left{margin-top:.6vh;color:var(--m);font-size:2vh}
+#login{position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at 50% 20%,#4a1a9e,#14052e 70%);align-items:center;justify-content:center;padding:20px}
+#lf{width:100%;max-width:340px;text-align:center;background:#220a4d;border:2px solid #ffc61a;border-radius:18px;padding:26px 22px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+#lf img{width:110px;height:110px;object-fit:contain;filter:drop-shadow(0 4px 14px rgba(255,198,26,.45))}
+#lf h1{color:#ffc61a;font-size:21px;margin:8px 0 2px}
+#lf p{color:#cdb8ff;margin-bottom:16px;font-size:14px}
+#lf input{width:100%;padding:12px;border-radius:10px;border:1px solid #4a1a9e;background:#10042a;color:#fff;font-size:16px;margin-bottom:10px}
+#lf button{width:100%;padding:12px;border:0;border-radius:10px;background:linear-gradient(#ffc61a,#ff9d00);color:#2a0a5e;font-weight:800;font-size:16px}
+#lerr{color:#ff5470;margin-top:10px;font-size:14px;min-height:18px}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <div id="toast"></div>
 
+<div id="login" style="display:none">
+  <form id="lf" autocomplete="off">
+    <img src="logo.png" alt="Star Boys">
+    <h1>Star Boys Premier League</h1>
+    <p>Auction Control – Login</p>
+    <input id="lid" placeholder="ID" autocapitalize="off" autocomplete="username">
+    <input id="lpw" type="password" placeholder="Password" autocomplete="current-password">
+    <button type="submit">Login</button>
+    <div id="lerr"></div>
+  </form>
+</div>
 <script>
+/* Login gate: sirf control/projector ke liye. Captain link (?view=captain) bina login ke chalta hai. */
+(function(){
+  const HASH="87f4457e93315e65c916ca9b089fed40820f49b7cd189db5813d43e276a99fae", AK="srpl_auth_v1";
+  const cap = new URLSearchParams(location.search).get("view")==="captain";
+  window.__AUTH_OK = cap || localStorage.getItem(AK)===HASH;
+  if(window.__AUTH_OK) return;
+  const box=document.getElementById("login"); box.style.display="flex";
+  document.getElementById("lf").addEventListener("submit", async e=>{
+    e.preventDefault();
+    const t=new TextEncoder().encode("srpl4|"+document.getElementById("lid").value.trim()+"|"+document.getElementById("lpw").value);
+    const d=await crypto.subtle.digest("SHA-256",t);
+    const h=[...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,"0")).join("");
+    if(h===HASH){ localStorage.setItem(AK,h); location.reload(); }
+    else document.getElementById("lerr").textContent="ID ya password galat hai";
+  });
+})();
+</script>
+<script>
+(function(){ if(!window.__AUTH_OK) return;
 /* ================= CONFIG ================= */
 const SHEET = "11P74VRF57EZegZbAaWp_736CUuhtGJMVZcYkuf31mrM";   // SRPL Season 4 Data (tabs: Auction, Teams)
 const K = "srpl_auction_v1", PK = "srpl_auction_players", TK = "srpl_auction_teams";
@@ -568,6 +606,7 @@ loadData().then(()=>{
     if(!IS_SCREEN) setInterval(()=>{ if(/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||"")) return; pullLive().then(ch=>{ if(ch) render(); }); }, 6000);
   }
 });
+})();
 </script>
 </body>
 </html>
