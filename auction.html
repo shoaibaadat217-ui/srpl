@@ -381,12 +381,13 @@ function exportCSV(){
 /* ================= SHARED UI BITS ================= */
 function photoHTML(p, cls=""){
   const ini = esc((p&&p.name||"?").trim().split(/\s+/).map(w=>w[0]).slice(0,2).join("").toUpperCase());
-  if(p && p.photo) return `<img class="${cls}" data-fb="${ini}" src="https://drive.google.com/thumbnail?id=${p.photo}&sz=w1000" alt="">`;
+  if(p && p.photo) return `<img class="${cls}" data-fb="${ini}" src="photos/${p.photo}.jpg" data-alt="https://drive.google.com/thumbnail?id=${p.photo}&sz=w1000" alt="">`;
   return `<div class="ini">${ini}</div>`;
 }
 function wirePhotos(){ $app.querySelectorAll("img[data-fb]").forEach(im=>{
   const fb=()=>{ const d=document.createElement("div"); d.className="ini"; d.textContent=im.dataset.fb; if(im.isConnected) im.replaceWith(d); };
-  im.onerror=fb; if(im.complete && im.naturalWidth===0) fb(); }); }
+  const next=()=>{ if(im.dataset.alt && !im.dataset.tried){ im.dataset.tried="1"; im.src=im.dataset.alt; } else fb(); };   // pehle site ki photo, phir Drive, phir initials
+  im.onerror=next; if(im.complete && im.naturalWidth===0) next(); }); }
 
 /* ================= PROJECTOR SCREEN ================= */
 function screenHTML(){
