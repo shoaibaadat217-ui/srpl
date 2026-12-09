@@ -196,8 +196,8 @@ const PASS_KEY = "srpl_live_pass";
 
 /* ================= STATE ================= */
 let players = [], teams = [];
-const def = () => ({settings:{purse:10000, base:100, step:100, perTeam:10}, results:{}, log:[], cur:null, view:"player", stamp:null, mul:1});
-const fixSet = st => { if(st && st.settings && st.settings.perTeam===6) st.settings.perTeam=10; return st; };   // purani 6 wali setting -> 11 players (captain + 10)
+const def = () => ({settings:{purse:100000, base:5000, step:1000, perTeam:10}, results:{}, log:[], cur:null, view:"player", stamp:null, mul:1});
+const fixSet = st => { if(st && st.settings){ const x=st.settings; if(x.perTeam===6) x.perTeam=10; if(x.purse===10000 && x.base===100){ x.purse=100000; x.base=5000; x.step=1000; } } return st; };   // purani 6 wali setting -> 11 players (captain + 10)
 function loadState(){ try{ const s = JSON.parse(localStorage.getItem(K)); if(s && s.settings) return fixSet(Object.assign(def(), s)); }catch(e){} return def(); }
 let S = loadState();
 const save = () => { localStorage.setItem(K, JSON.stringify(S)); pushLive(); };
