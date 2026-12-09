@@ -607,8 +607,9 @@ loadData().then(()=>{
   render();
   if(IS_CAPTAIN){ pollLive(); setInterval(pollLive, 4000); setInterval(()=>loadData(), 60000); }
   else if(LIVE_URL){
-    if(!IS_SCREEN) pullLive().then(ch=>{ if(ch) render(); else pushLive(); });
-    if(!IS_SCREEN) setInterval(()=>{ if(/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||"")) return; pullLive().then(ch=>{ if(ch) render(); }); }, 6000);
+    if(IS_SCREEN) pullLive(true).then(ch=>{ if(ch) render(); });
+    else pullLive().then(ch=>{ if(ch) render(); else pushLive(); });
+    setInterval(()=>{ if(/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||"")) return; pullLive().then(ch=>{ if(ch) render(); }); }, IS_SCREEN?3000:6000);
   }
 });
 })();
