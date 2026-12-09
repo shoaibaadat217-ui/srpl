@@ -146,6 +146,39 @@ th{color:var(--g)}
 #lerr{color:#ff5470;margin-top:10px;font-size:14px;min-height:18px}
 .tlg{border-radius:22%;object-fit:cover;vertical-align:middle;margin-right:8px;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.18)}
 .bidteam .tlg,.to .tlg{margin-right:14px}
+/* ===== Mobile vertical (portrait) live screen: sirf khadi chhoti screen par; projector/laptop (landscape) par koi asar nahi ===== */
+@media (orientation:portrait) and (max-width:820px){
+  .scr{height:100dvh}
+  .top{padding:2.5vw 4vw;gap:3vw}.top img{height:9vw}.top .t{font-size:3.1vw}
+  .main{flex-direction:column;gap:3vw;padding:1vw 4vw 3vw;overflow-y:auto}
+  .pic{flex:none;width:68vw;height:68vw;max-height:46vh;margin:0 auto;border-radius:3vw;border-width:.8vw}
+  .pic .ini{font-size:24vw}
+  .pic img{object-position:center 15%}
+  .info{flex:none;gap:2vw;align-items:stretch;text-align:center}
+  .cat{font-size:3.6vw;padding:1vw 3.5vw}
+  .info>div:first-child{justify-content:center;gap:2.5vw!important}
+  .cat{align-self:center}
+  .pname{font-size:8.5vw}.pmeta{font-size:3.6vw}
+  .bidbox{padding:3vw 4vw;border-radius:3vw;border-width:.7vw;margin-top:1vw}
+  .bidbox small{font-size:3.2vw}.bidamt{font-size:17vw}.bidteam{font-size:6vw;display:flex;align-items:center;justify-content:center}
+  .bidteam .tlg,.to .tlg{width:11vw!important;height:11vw!important;margin-right:2.5vw}
+  .strip{grid-template-columns:repeat(3,1fr);gap:1.6vw;padding:2vw 2vw 3vw}
+  .sc{border-top-width:1vw;border-radius:2vw;padding:1.6vw 1vw}
+  .sc b{font-size:3.4vw}.sc span{font-size:3.8vw}.sc small{font-size:2.8vw}
+  .sc .tlg{width:5.5vw!important;height:5.5vw!important;margin-right:1vw}
+  .idle img{height:40vw}.idle h1{font-size:10vw}.idle p{font-size:4vw;padding:0 4vw}
+  .stamp{flex-direction:column;gap:4vw;padding:3vw 4vw;text-align:center;overflow-y:auto}
+  .stamp .pic{flex:none;width:58vw;height:58vw;max-height:36vh}
+  .stamp .big{font-size:15vw;border-width:1vw;padding:0 4vw;border-radius:3vw;display:inline-block;margin:3vw 0 5vw;animation:none}
+  .stamp .who{font-size:7.5vw;margin-top:2vw}.stamp .to{font-size:6.5vw;display:flex;align-items:center;justify-content:center}
+  .stamp .amt{font-size:14vw}
+  .spinv{gap:5vw}.slotlbl{font-size:4.6vw;padding:1.5vw 5vw}
+  .reel{font-size:11vw;width:92vw;min-height:36vw;padding:5vw 3vw;border-width:.9vw;border-radius:4vw}
+  .spinhint{font-size:4vw}
+  .board{grid-template-columns:repeat(2,1fr);gap:2vw;padding:2vw 3vw;overflow-y:auto}
+  .bt{padding:2vw 2.2vw;border-radius:2vw;border-top-width:1vw}
+  .bt h3{font-size:4vw}.bt .cap{font-size:3vw}.bt li{font-size:3.1vw}.bt .left{font-size:3vw}
+}
 </style>
 </head>
 <body>
