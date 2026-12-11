@@ -303,7 +303,7 @@ async function getTab(name){
   return parseCSV(await r.text());
 }
 const photoId = u => { const m = String(u).match(/[?&]id=([\w-]+)/) || String(u).match(/\/d\/([\w-]+)/); return m ? m[1] : ""; };
-const MANUAL_PHOTO = {"piyush shekhar parte":"piyush","sarfaraz (abdul)":"sarfaraz","salman sarvaiya":"salman"};   // jinki photo Drive par upload nahi hui, photos/ folder me haath se rakhi
+const MANUAL_PHOTO = {"piyush shekhar parte":"piyush","sarfaraz (abdul)":"sarfaraz","salman sarvaiya":"salman","gullu":"gullu"};   // jinki photo Drive par upload nahi hui, photos/ folder me haath se rakhi
 const mkPlayers = rows => rows.map(r => ({key:(r[0]||"").trim().toLowerCase(), name:(r[0]||"").trim(), cat:(r[1]||"").trim(), jname:(r[3]||"").trim(), jnum:(r[4]||"").trim(), photo:photoId(r[5]||"")||MANUAL_PHOTO[(r[0]||"").trim().toLowerCase()]||"", prev:(r[6]||"").trim(), slot:(r[7]||"").trim().toUpperCase()})).filter(p=>p.name);
 const mkTeams = rows => rows.map((r,i) => ({name:(r[0]||"").trim(), captain:(r[1]||"").trim(), color:COLORS[i%COLORS.length]})).filter(t=>t.name);
 async function loadData(){
