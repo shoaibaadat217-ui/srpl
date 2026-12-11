@@ -16,7 +16,8 @@ nav{position:sticky;top:0;z-index:9;background:rgba(20,5,46,.95);backdrop-filter
 nav a{white-space:nowrap;text-decoration:none;font-size:14px;padding:6px 12px;border-radius:20px;color:var(--m)}
 nav a:hover{background:var(--p2);color:#fff}
 .hero{text-align:center;padding:36px 16px 44px;background:radial-gradient(circle at 50% 0,#6a2cf0 0,#2a0a5e 55%,#14052e 100%)}
-.logo{width:130px;height:130px;object-fit:contain;display:block;margin:0 auto 10px;filter:drop-shadow(0 4px 14px rgba(255,198,26,.45))}
+.logo{width:130px;height:130px;object-fit:contain;display:block;margin:0 auto 10px;filter:drop-shadow(0 4px 14px rgba(255,198,26,.45));animation:flt 4s ease-in-out infinite}
+@keyframes flt{50%{transform:translateY(-9px)}}
 h1{font-size:clamp(30px,8vw,56px);font-weight:900;line-height:1.05;text-transform:uppercase;color:var(--g);text-shadow:0 3px 0 #7a4a00,0 0 24px rgba(255,198,26,.45)}
 h1 span{color:#fff;display:block;font-size:.6em}
 .tag{margin:12px auto 0;display:inline-block;background:var(--g);color:#2a0a5e;font-weight:800;padding:6px 16px;border-radius:6px;transform:skew(-8deg)}
@@ -33,8 +34,15 @@ h2{font-size:26px;color:var(--g);margin-bottom:16px;text-transform:uppercase;bor
 .card{background:var(--card);border:1px solid var(--p2);border-radius:14px;padding:16px}
 .fee{text-align:center}
 .fee b{display:block;font-size:34px;color:var(--g)}
+#teamGrid .card.team{position:relative;overflow:hidden;border-radius:18px;padding:18px;text-align:left;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 38%,#1d0d46),#150a38 70%);border:1px solid color-mix(in srgb,var(--c) 70%,#000);transition:.25s}
+#teamGrid .card.team:hover{transform:translateY(-4px);box-shadow:0 12px 30px color-mix(in srgb,var(--c) 40%,transparent)}
+#teamGrid .card.team:after{content:"";position:absolute;right:-30px;top:-30px;width:130px;height:130px;border-radius:50%;background:var(--c);opacity:.18;filter:blur(8px)}
+#teamGrid .card.team>*{position:relative;z-index:1}
+#teamGrid .tlg{width:84px;height:84px;border-radius:50%;border:3px solid var(--c);margin:0;box-shadow:none}
+#teamGrid h3{color:#fff;font-size:20px;margin-top:8px}
 .team h3{color:var(--g)}
 .team p{color:var(--m);font-size:14px}
+.team .cap{display:inline-block;margin-top:8px;background:rgba(0,0,0,.35);border-radius:20px;padding:3px 12px;font-size:13px;color:#fff}
 table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;margin-bottom:14px}
 th,td{padding:9px 8px;text-align:center;font-size:14px;border-bottom:1px solid var(--p2)}
 th{background:var(--p2);color:var(--g)}
@@ -290,6 +298,7 @@ async function loadSheet(){
 }
 
 const lg = (n,px=34) => `<img class="tlg" src="logos/${encodeURIComponent(sn(n).toLowerCase())}.jpg" style="width:${px}px;height:${px}px" alt="" onerror="this.remove()">`;
+const TCOL = {nawab:"#22c55e",royal:"#3b82f6",kings:"#f5b301",maharaja:"#ef4444",prince:"#a855f7",sultan:"#06b6d4"};
 const CPRICE = {nawab:1500, kings:1500, royal:1500, prince:1500};   // Sultan aur Maharaja ka nahi
 const sn = n => String(n).replace(/^Sahakar Road's\s+/i,"").trim();
 const same = (a,b) => sn(a).toLowerCase()===sn(b).toLowerCase();
@@ -314,7 +323,7 @@ function render(){
   renderStories();
   // teams
   $("teamGrid").innerHTML = teams.map(t =>
-    `<div class="card team"><div style="margin-bottom:8px">${lg(t.name,120)}</div><h3>${esc(t.name)}</h3><p>Captain: ${esc(t.captain)}</p>${CPRICE[sn(t.name).toLowerCase()]?`<p style="font-size:12px;opacity:.75;margin-top:4px">Captain Price: ₹${CPRICE[sn(t.name).toLowerCase()].toLocaleString("en-IN")}</p>`:""}</div>`).join("");
+    `<div class="card team" style="--c:${TCOL[sn(t.name).toLowerCase()]||"#ffc61a"}">${lg(t.name,84)}<h3>${esc(t.name)}</h3><span class="cap">👑 Captain: ${esc(t.captain)}</span>${CPRICE[sn(t.name).toLowerCase()]?`<p style="font-size:12px;opacity:.75;margin-top:6px">Captain Price: ₹${CPRICE[sn(t.name).toLowerCase()].toLocaleString("en-IN")}</p>`:""}</div>`).join("");
 
   // fixtures: ek time slot me 1 ya 2 match (Turf A / Turf B)
   const slots = []; matches.forEach(m => { let s = slots.find(x=>x.t===m.t); if(!s){ s={t:m.t,list:[]}; slots.push(s); } s.list.push(m); });
