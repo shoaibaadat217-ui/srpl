@@ -34,6 +34,10 @@ h2{font-size:26px;color:var(--g);margin-bottom:16px;text-transform:uppercase;bor
 .card{background:var(--card);border:1px solid var(--p2);border-radius:14px;padding:16px}
 .fee{text-align:center}
 .fee b{display:block;font-size:34px;color:var(--g)}
+#teamGrid{grid-template-columns:repeat(3,1fr)}
+@media(max-width:520px){#teamGrid{grid-template-columns:repeat(2,1fr);gap:10px}#teamGrid .card.team{padding:12px}#teamGrid .tlg{width:64px;height:64px}#teamGrid h3{font-size:16px}}
+.qrs{display:grid;grid-template-columns:repeat(2,minmax(0,220px));gap:14px;justify-content:center;margin-top:18px}
+.qrs .card{text-align:center;padding:12px}.qrs img{width:100%;max-width:180px;background:#fff;padding:6px;border-radius:12px}.qrs b{display:block;color:var(--g);margin-top:6px}.qrs small{color:var(--m)}
 #teamGrid .card.team{position:relative;overflow:hidden;border-radius:18px;padding:18px;text-align:left;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 38%,#1d0d46),#150a38 70%);border:1px solid color-mix(in srgb,var(--c) 70%,#000);transition:.25s}
 #teamGrid .card.team:hover{transform:translateY(-4px);box-shadow:0 12px 30px color-mix(in srgb,var(--c) 40%,transparent)}
 #teamGrid .card.team:after{content:"";position:absolute;right:-30px;top:-30px;width:130px;height:130px;border-radius:50%;background:var(--c);opacity:.18;filter:blur(8px)}
@@ -175,6 +179,10 @@ footer{text-align:center;padding:28px 16px;background:#0d031f;color:var(--m);fon
     <div class="card team"><h3>Tausif Shaikh</h3><p>+91 90827 86390</p>
       <a class="btn" href="https://wa.me/919082786390">WhatsApp</a><a class="btn alt" href="tel:+919082786390">Call</a></div>
   </div>
+  <div class="qrs">
+    <div class="card"><img src="qr/qr_map.png" alt="Turf location QR"><b>📍 Turf Location</b><small>PR Turf &amp; Sports, Sakinaka<br>Scan karo, map khulega</small></div>
+    <div class="card"><img src="qr/qr_insta.png" alt="Instagram QR"><b>📸 Instagram</b><small>@srpl_season_4<br>Scan karo, follow karo</small></div>
+  </div>
   <p style="margin-top:14px"><a class="btn alt" id="mapBtn" href="#">Ground ka Map</a> <a class="btn alt" href="https://www.instagram.com/srpl_season_4" target="_blank" rel="noopener">📸 Instagram @srpl_season_4</a></p>
 </section>
 
@@ -204,7 +212,7 @@ const CONFIG = {
   sheetId:   "11P74VRF57EZegZbAaWp_736CUuhtGJMVZcYkuf31mrM",            // Google Sheet ID (Matches + Teams tab)
   upiName:   "Mazhar Patel",
   whatsapp:  "",              // number country code ke saath, jaise "919876543210"
-  mapLink:   "",              // Google Maps ka link
+  mapLink:   "https://maps.app.goo.gl/fe5NijPHrn3bZ5tN9?g_st=iw",              // Google Maps ka link
   start:     "2026-12-24T22:00:00+05:30"
 };
 
