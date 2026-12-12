@@ -305,15 +305,35 @@ async function getTab(name){
 const photoId = u => { const m = String(u).match(/[?&]id=([\w-]+)/) || String(u).match(/\/d\/([\w-]+)/); return m ? m[1] : ""; };
 const MANUAL_PHOTO = {"piyush shekhar parte":"piyush","sarfaraz (abdul)":"sarfaraz","salman sarvaiya":"salman","gullu":"gullu"};   // jinki photo Drive par upload nahi hui, photos/ folder me haath se rakhi
 const mkPlayers = rows => rows.map(r => ({key:(r[0]||"").trim().toLowerCase(), name:(r[0]||"").trim(), cat:(r[1]||"").trim(), jname:(r[3]||"").trim(), jnum:(r[4]||"").trim(), photo:photoId(r[5]||"")||MANUAL_PHOTO[(r[0]||"").trim().toLowerCase()]||"", prev:(r[6]||"").trim(), slot:(r[7]||"").trim().toUpperCase()})).filter(p=>p.name);
+/* ---- Auction List (12 Dec): slot + order isi list se; captains aur list se bahar ke players pool me nahi ---- */
+const AUCTION_LIST = {
+ A:["Rizwan Shaikh","Abdul samad","Pravin Bavkar ","Qayyum patel","Faizal Patel","SAMEER SHAIKH"],
+ B:["RAHUL YADAV","Shoaib Mohammed Hussain Sarvaiya","Hameed Shaikh","Shoaib Baloch","Hamza Patel","Imtiyaz shaikh "],
+ C:["Ahmed Ibrahim Khan","Shanwaz shaikh","Shaikh ayaan","Shadman Shahnawaz Khan","Khizar","Viju Nachnekar"],
+ D:["Asif pro","PRADEEP JADHAV ","Pranit Loke","Faiz Patel","Naddooo bhaa gaming","BILAL Farook Darvesh"],
+ E:["Unaid Qureshi","Ketan naik","Faiz Shaikh","Ayaz Patel","Javed khan","Imran barkart ali shaikh"],
+ F:["Ahmed khan","Ajinkya chavan","Gayasuddin SaaThi","Noaman Shaikh","Farhan Farooq Darvesh","Piyush Shekhar Parte"],
+ G:["Deepak Loke","Shaikh Faizan Mohammed Fayyaz","Ammar moriya","Imran shaikh","Wasid Khatri","Salman Sarvaiya"],
+ H:["Mazhar mushtaque patel","Moin Patel","Rohit yadav","Gullu","Salim patel","Faizan abdul kader batki"],
+ I:["ABDUL GAFFAR SHAIKH","Sarfaraz (ABDUL)","Ashraf kasmani","Imran Patel","Tanweer Mustakim Khan","Naushad"]
+};
+function applyList(all){
+  const by = new Map(all.map(p=>[p.key,p])), out=[];
+  for(const [slot,names] of Object.entries(AUCTION_LIST)) for(const n of names){
+    const k=n.trim().toLowerCase(), p=by.get(k);
+    out.push(p ? {...p, slot} : {key:k, name:n.trim(), cat:"", jname:"", jnum:"", photo:MANUAL_PHOTO[k]||"", prev:"", slot});
+  }
+  return out;
+}
 const mkTeams = rows => rows.map((r,i) => ({name:(r[0]||"").trim(), captain:(r[1]||"").trim(), color:COLORS[i%COLORS.length]})).filter(t=>t.name);
 async function loadData(){
   try{
     const [pr, tr] = await Promise.all([getTab("Auction"), getTab("Teams")]);
     localStorage.setItem(PK, JSON.stringify(pr)); localStorage.setItem(TK, JSON.stringify(tr));
-    players = mkPlayers(pr); teams = mkTeams(tr);
+    players = applyList(mkPlayers(pr)); teams = mkTeams(tr);
   }catch(e){
     console.warn("Sheet load failed, cache use ho raha hai", e);
-    try{ players = mkPlayers(JSON.parse(localStorage.getItem(PK)||"[]")); teams = mkTeams(JSON.parse(localStorage.getItem(TK)||"[]")); }catch(_){}
+    try{ players = applyList(mkPlayers(JSON.parse(localStorage.getItem(PK)||"[]"))); teams = mkTeams(JSON.parse(localStorage.getItem(TK)||"[]")); }catch(_){}
   }
 }
 
