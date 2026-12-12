@@ -352,11 +352,18 @@ const slotOf = p => p.slot || "";
 const slotName = s => s || "Sab";
 function slotList(){ return [...new Set(players.map(slotOf))].sort((a,b)=> a===""?1 : b===""?-1 : a.localeCompare(b)); }
 const pendingIn = slot => players.filter(p=>!S.results[p.key] && slotOf(p)===slot);
+/* Auto mode: pehle random SLOT aata hai, us slot ke players random aate hain; slot khatam hone par naya random slot. null = abhi naya slot nikalna hai */
 function activeSlot(){
   const ls=slotList();
   if(S.slot!=null && ls.includes(S.slot) && pendingIn(S.slot).length) return S.slot;
-  const f=ls.find(s=>pendingIn(s).length); return f!==undefined ? f : (ls[0]||"");
+  if(S.autoSlot!=null && ls.includes(S.autoSlot) && pendingIn(S.autoSlot).length) return S.autoSlot;
+  return null;
 }
+function drawSlot(){
+  const open=slotList().filter(s=>pendingIn(s).length);
+  return open.length ? open[Math.floor(Math.random()*open.length)] : "";
+}
+const slotLabel = () => { const a=activeSlot(); return a===null ? "Random" : slotName(a); };
 const SPIN_N = 45;
 const spinCum = (() => { const c=[]; let t=0; for(let i=0;i<SPIN_N;i++){ c.push(t); t += 30 + i*i*0.12; } return c; })();
 const SPIN_MS = spinCum[SPIN_N-1];
@@ -377,11 +384,10 @@ let toastT; function toast(m){ const t=document.getElementById("toast"); t.textC
 function pick(key){ S.spin=null; S.cur={key, bid:0, team:null, hist:[]}; S.stamp=null; S.view="player"; save(); render(); }
 function randomNext(){
   if(S.spin) return;
-  const prev = S.slot!=null ? S.slot : null, slot = activeSlot();
+  let slot = activeSlot();
+  if(slot===null){ slot = drawSlot(); S.autoSlot = slot; toast(`🎲 Random slot: Slot ${slotName(slot)}`); }
   const pool = pendingIn(slot);
   if(!pool.length) return toast("Koi player baaki nahi");
-  if(prev!==null && prev!==slot) toast(`Slot ${slotName(prev)} khatam, ab Slot ${slotName(slot)}`);
-  else if(S.slot==null && S.lastSlot!==undefined && S.lastSlot!==slot) toast(`Ab Slot ${slotName(slot)} ka spin`);
   S.lastSlot=slot;
   const win = pool[Math.floor(Math.random()*pool.length)];
   const seq=[]; for(let i=0;i<SPIN_N-1;i++) seq.push(pool[Math.floor(Math.random()*pool.length)].name); seq.push(win.name);
@@ -553,7 +559,7 @@ function controlHTML(){
     </div>
     <div class="hint">Shortcut: 1-6 = team bid · S = Sold · U = Unsold · Backspace = bid undo · N = random next</div>`
   : `<div class="row" style="margin-top:0">
-      <button class="btn" style="font-size:20px;padding:14px 22px" data-act="random" ${pending.length&&!S.spin?"":"disabled"}>${S.spin?"🎡 Spin chal raha hai...":`🎡 SPIN – Slot ${esc(slotName(activeSlot()))}`}</button>
+      <button class="btn" style="font-size:20px;padding:14px 22px" data-act="random" ${pending.length&&!S.spin?"":"disabled"}>${S.spin?"🎡 Spin chal raha hai...":`🎡 SPIN – Slot ${esc(slotLabel())}`}</button>
       <button class="btn alt" data-act="undolast">↩ Last result undo</button>
     </div><div class="hint">Ya neeche list me se kisi player par click karke seedha usko auction par lao.</div>`;
   return `<div class="ctl">
@@ -576,7 +582,7 @@ function controlHTML(){
       <div class="hint">Rule: team ko hamesha itna paisa bachana padega ki baaki slots ko base price par bhar sake. Isliye "Max bid" limit dikhti hai.</div>
     </details>
     <div class="box"><div class="row" style="margin:0 0 10px"><span class="meta">Slot:</span>
-      <button class="chip ${S.slot==null?"on":""}" data-act="slot" data-s="__auto">Auto (${esc(slotName(activeSlot()))})</button>
+      <button class="chip ${S.slot==null?"on":""}" data-act="slot" data-s="__auto">Auto – random (${esc(slotLabel())})</button>
       ${slotList().map(s=>`<button class="chip ${S.slot===s?"on":""}" data-act="slot" data-s="${esc(s)}">${esc(slotName(s))} · ${pendingIn(s).length} baaki</button>`).join("")}</div>
       ${nowHTML}</div>
     <div class="box"><b style="color:var(--g)">Baaki players (${pending.length})</b>
