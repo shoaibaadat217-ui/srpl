@@ -309,6 +309,8 @@ const lg = (n,px=34) => `<img class="tlg" src="logos/${encodeURIComponent(sn(n).
 const TCOL = {nawab:"#22c55e",royal:"#3b82f6",kings:"#f5b301",maharaja:"#ef4444",prince:"#a855f7",sultan:"#06b6d4"};
 const CPRICE = {nawab:1500, kings:1500, royal:1500, prince:1500};   // Sultan aur Maharaja ka nahi
 const sn = n => String(n).replace(/^Sahakar Road's\s+/i,"").trim();
+const MENTOR = {maharaja:"Zameer Shaikh", royal:"Qayyum Qureshi", nawab:"Mazhar Khan", sultan:"Nasir Chacha", prince:"Aijaz Shaikh", kings:"Akbar Pastonji"};
+
 const same = (a,b) => sn(a).toLowerCase()===sn(b).toLowerCase();
 
 
@@ -331,7 +333,7 @@ function render(){
   renderStories();
   // teams
   $("teamGrid").innerHTML = teams.map(t =>
-    `<div class="card team" style="--c:${TCOL[sn(t.name).toLowerCase()]||"#ffc61a"}">${lg(t.name,84)}<h3>${esc(t.name)}</h3><span class="cap">👑 Captain: ${esc(t.captain)}</span>${CPRICE[sn(t.name).toLowerCase()]?`<p style="font-size:12px;opacity:.75;margin-top:6px">Captain Price: ₹${CPRICE[sn(t.name).toLowerCase()].toLocaleString("en-IN")}</p>`:""}</div>`).join("");
+    `<div class="card team" style="--c:${TCOL[sn(t.name).toLowerCase()]||"#ffc61a"}">${lg(t.name,84)}<h3>${esc(t.name)}</h3><span class="cap">👑 Captain: ${esc(t.captain)}</span>${MENTOR[sn(t.name).toLowerCase()]?`<span class="cap" style="display:block;margin-top:4px">🎓 Mentor: ${esc(MENTOR[sn(t.name).toLowerCase()])}</span>`:""}${CPRICE[sn(t.name).toLowerCase()]?`<p style="font-size:12px;opacity:.75;margin-top:6px">Captain Price: ₹${CPRICE[sn(t.name).toLowerCase()].toLocaleString("en-IN")}</p>`:""}</div>`).join("");
 
   // fixtures: ek time slot me 1 ya 2 match (Turf A / Turf B)
   const slots = []; matches.forEach(m => { let s = slots.find(x=>x.t===m.t); if(!s){ s={t:m.t,list:[]}; slots.push(s); } s.list.push(m); });

@@ -281,6 +281,8 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const stepAt = (bid,st) => bid>=20000 ? Math.max(1,Math.round(st.step/2)) : st.step;   // 20,000 ke baad step aadha (1000 -> 500)
 const inr = n => "₹" + Number(n).toLocaleString("en-IN");
 const short = n => n.replace(/^Sahakar Road'?s\s*/i, "");
+const MENTOR = {maharaja:"Zameer Shaikh", royal:"Qayyum Qureshi", nawab:"Mazhar Khan", sultan:"Nasir Chacha", prince:"Aijaz Shaikh", kings:"Akbar Pastonji"};
+const mentorOf = t => MENTOR[short(t.name).toLowerCase()] || "";
 const lg = (n,px=30) => `<img class="tlg" src="logos/${encodeURIComponent(short(n).toLowerCase())}.jpg" style="width:${px}px;height:${px}px" alt="" onerror="this.remove()">`;
 
 /* ================= DATA (Google Sheet) ================= */
@@ -303,8 +305,8 @@ async function getTab(name){
   return parseCSV(await r.text());
 }
 const photoId = u => { const m = String(u).match(/[?&]id=([\w-]+)/) || String(u).match(/\/d\/([\w-]+)/); return m ? m[1] : ""; };
-const MANUAL_PHOTO = {"piyush shekhar parte":"piyush","sarfaraz (abdul)":"sarfaraz","salman sarvaiya":"salman","gullu":"gullu"};   // jinki photo Drive par upload nahi hui, photos/ folder me haath se rakhi
-const mkPlayers = rows => rows.map(r => ({key:(r[0]||"").trim().toLowerCase(), name:(r[0]||"").trim(), cat:(r[1]||"").trim(), jname:(r[3]||"").trim(), jnum:(r[4]||"").trim(), photo:photoId(r[5]||"")||MANUAL_PHOTO[(r[0]||"").trim().toLowerCase()]||"", prev:(r[6]||"").trim(), slot:(r[7]||"").trim().toUpperCase()})).filter(p=>p.name);
+const MANUAL_PHOTO = {"piyush shekhar parte":"piyush","sarfaraz (abdul)":"sarfaraz","salman sarvaiya":"salman","gullu":"gullu","abdullah":"abdullah","mohammad asif":"mohammad-asif","mavia":"mavia","mangesh chahcha":"mangesh","shoeb":"shoeb","zaid":"zaid"};   // jinki photo Drive par upload nahi hui, photos/ folder me haath se rakhi
+const mkPlayers = rows => rows.map(r => ({key:(r[0]||"").trim().toLowerCase(), name:(r[0]||"").trim(), cat:(r[1]||"").trim(), jname:(r[3]||"").trim(), jnum:(r[4]||"").trim(), photo:MANUAL_PHOTO[(r[0]||"").trim().toLowerCase()]||photoId(r[5]||"")||"", prev:(r[6]||"").trim(), slot:(r[7]||"").trim().toUpperCase()})).filter(p=>p.name);
 /* ---- Auction List (12 Dec): slot + order isi list se; captains aur list se bahar ke players pool me nahi ---- */
 const AUCTION_LIST = {
  A:["Rizwan Shaikh","Abdul samad","Pravin Bavkar ","Qayyum patel","Faizal Patel","SAMEER SHAIKH"],
@@ -315,7 +317,8 @@ const AUCTION_LIST = {
  F:["Ahmed khan","Ajinkya chavan","Gayasuddin SaaThi","Noaman Shaikh","Farhan Farooq Darvesh","Piyush Shekhar Parte"],
  G:["Deepak Loke","Shaikh Faizan Mohammed Fayyaz","Ammar moriya","Imran shaikh","Wasid Khatri","Salman Sarvaiya"],
  H:["Mazhar mushtaque patel","Moin Patel","Rohit yadav","Gullu","Salim patel","Faizan abdul kader batki"],
- I:["ABDUL GAFFAR SHAIKH","Sarfaraz (ABDUL)","Ashraf kasmani","Imran Patel","Tanweer Mustakim Khan","Naushad"]
+ I:["ABDUL GAFFAR SHAIKH","Sarfaraz (ABDUL)","Ashraf kasmani","Imran Patel","Tanweer Mustakim Khan","Naushad"],
+ J:["Abdullah","Mohammad Asif","Mavia","MANGESH CHAHCHA","SHOEB","ZAID"]
 };
 function applyList(all){
   const by = new Map(all.map(p=>[p.key,p])), out=[];
@@ -460,7 +463,7 @@ function screenHTML(){
   if(S.spin){
     main = `<div class="spinv"><div class="slotlbl">SLOT ${esc(slotName(S.spin.slot))} · SPIN</div><div id="reel" class="reel">${esc(S.spin.seq[0])}</div><div class="spinhint">Kiska number aayega...</div></div>`;
   } else if(S.view==="rosters"){
-    main = `<div class="board">${teams.map(t=>{ const s=tstat(t); return `<div class="bt" style="--c:${t.color}"><h3>${lg(t.name,40)}${esc(short(t.name))}</h3><div class="cap">Captain: ${esc(t.captain)}</div><ul>${s.sold.map(x=>`<li><span>${esc(x.p.name)}</span><span>${inr(x.price)}</span></li>`).join("")||"<li><span>—</span><span></span></li>"}</ul><div class="left">Bacha: <b>${inr(s.bal)}</b> · ${s.count}/${st.perTeam}</div></div>`; }).join("")}</div>`;
+    main = `<div class="board">${teams.map(t=>{ const s=tstat(t); return `<div class="bt" style="--c:${t.color}"><h3>${lg(t.name,40)}${esc(short(t.name))}</h3><div class="cap">Captain: ${esc(t.captain)}${mentorOf(t)?` · Mentor: ${esc(mentorOf(t))}`:""}</div><ul>${s.sold.map(x=>`<li><span>${esc(x.p.name)}</span><span>${inr(x.price)}</span></li>`).join("")||"<li><span>—</span><span></span></li>"}</ul><div class="left">Bacha: <b>${inr(s.bal)}</b> · ${s.count}/${st.perTeam}</div></div>`; }).join("")}</div>`;
   } else if(c && p){
     const lead = c.team && teamBy(c.team);
     main = `<div class="main">
@@ -510,11 +513,11 @@ function captainHTML(){
   } else now = `<div class="cnow"><b>Agla player aa raha hai...</b></div>`;
   const mine = s.sold.map(x=>`<div class="crow">${x.p.photo?`<span class="cth">${photoHTML(x.p)}</span>`:""}<span style="flex:1">${esc(x.p.name)}<small>${esc(x.p.cat||"")}</small></span><b>${inr(x.price)}</b></div>`).join("") || `<div class="cm">Abhi koi player nahi liya.</div>`;
   const others = teams.map(t=>{ const q=tstat(t); const isMe=t.name===me.name;
-    return `<details class="cdet" data-k="${esc(t.name)}" ${openDet.has(t.name)?"open":""}><summary style="border-left:5px solid ${t.color}"><span style="flex:1"><b style="color:${t.color}">${lg(t.name,26)}${esc(short(t.name))}</b>${isMe?" (aap)":""}<small>C: ${esc(t.captain)}</small></span><span style="text-align:right"><b>${inr(q.bal)}</b><small>${q.count}/${st.perTeam} players</small></span></summary>
+    return `<details class="cdet" data-k="${esc(t.name)}" ${openDet.has(t.name)?"open":""}><summary style="border-left:5px solid ${t.color}"><span style="flex:1"><b style="color:${t.color}">${lg(t.name,26)}${esc(short(t.name))}</b>${isMe?" (aap)":""}<small>C: ${esc(t.captain)}${mentorOf(t)?` · M: ${esc(mentorOf(t))}`:""}</small></span><span style="text-align:right"><b>${inr(q.bal)}</b><small>${q.count}/${st.perTeam} players</small></span></summary>
       <div class="cdb">${q.sold.map(x=>`<div class="crow"><span style="flex:1">${esc(x.p.name)}</span><b>${inr(x.price)}</b></div>`).join("")||"<div class=cm>—</div>"}</div></details>`; }).join("");
   const slots = slotList().map(sl=>{ const list=pendingIn(sl); return list.length?`<div class="cm" style="margin-top:8px"><b style="color:var(--g)">Slot ${esc(slotName(sl))} (${list.length})</b></div><div class="cchips">${list.map(x=>`<span>${esc(x.name)}<small>${esc(x.cat)}</small></span>`).join("")}</div>`:""; }).join("");
   return `<div class="cp">
-    <div class="cph2" style="--c:${me.color}"><div><h1>${lg(me.name,38)}${esc(short(me.name))}</h1><div class="cm">Captain: ${esc(me.captain)}</div></div>
+    <div class="cph2" style="--c:${me.color}"><div><h1>${lg(me.name,38)}${esc(short(me.name))}</h1><div class="cm">Captain: ${esc(me.captain)}${mentorOf(me)?` · Mentor: ${esc(mentorOf(me))}`:""}</div></div>
       <div class="cm" style="text-align:right">${live?"🟢 Live":"🟠 Connecting..."}<br><small>${remoteTs?new Date(remoteTs).toLocaleTimeString("en-IN"):""}</small></div></div>
     <div class="cstats"><div><small>Bacha purse</small><b>${inr(s.bal)}</b></div><div><small>Players</small><b>${s.count}/${st.perTeam}</b></div><div><small>Max bid</small><b>${inr(Math.max(0,maxBid(me)))}</b></div></div>
     <div class="cbox"><div class="ct">Abhi auction me</div>${now}</div>
