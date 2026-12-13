@@ -320,11 +320,12 @@ const AUCTION_LIST = {
  I:["Shaikh Faizan Mohammed Fayyaz","Sarfaraz (ABDUL)","Ashraf kasmani","Rohit yadav","Tanweer Mustakim Khan","Naushad"],
  J:["ABDUL GAFFAR SHAIKH","Gullu","Imran Patel","Mavia","SHOEB","ZAID"]
 };
+const JERSEY_FIX = {"shoeb":"10"};   // sheet me jersey number badalne ki jagah yahin se override
 function applyList(all){
   const by = new Map(all.map(p=>[p.key,p])), out=[];
   for(const [slot,names] of Object.entries(AUCTION_LIST)) for(const n of names){
     const k=n.trim().toLowerCase(), p=by.get(k);
-    out.push(p ? {...p, slot} : {key:k, name:n.trim(), cat:"", jname:"", jnum:"", photo:MANUAL_PHOTO[k]||"", prev:"", slot});
+    out.push(p ? {...p, slot, ...(JERSEY_FIX[k]?{jnum:JERSEY_FIX[k]}:{})} : {key:k, name:n.trim(), cat:"", jname:"", jnum:"", photo:MANUAL_PHOTO[k]||"", prev:"", slot});
   }
   return out;
 }
