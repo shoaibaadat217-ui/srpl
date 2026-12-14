@@ -278,10 +278,10 @@ function setPass(){ const p=prompt("Live share password (jo Apps Script me hai):
 const capLink = t => location.origin+location.pathname+"?view=captain&team="+encodeURIComponent(short(t.name));
 const $app = document.getElementById("app");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const stepAt = (bid,st) => bid>=20000 ? Math.max(1,Math.round(st.step/2)) : st.step;   // 20,000 ke baad step aadha (1000 -> 500)
+const stepAt = (bid,st) => bid>=20000 ? 500 : 1000;   // 20,000 ke baad step aadha (1000 -> 500)
 const inr = n => "₹" + Number(n).toLocaleString("en-IN");
 const short = n => n.replace(/^Sahakar Road'?s\s*/i, "");
-const MENTOR = {maharaja:"Zameer Shaikh", royal:"Qayyum Qureshi", nawab:"Mazhar Khan", sultan:"Nasir Chacha", prince:"Aijaz Shaikh", kings:"Akbar Pastonji"};
+const MENTOR = {maharaja:"Zameer Shaikh", royal:"Qayyum Qureshi", nawab:"Mazhar Khan", sultan:"Nasir Chacha", prince:"Aijaz Shaikh", kings:"Arif Shaikh"};
 const mentorOf = t => MENTOR[short(t.name).toLowerCase()] || "";
 const lg = (n,px=30) => `<img class="tlg" src="logos/${encodeURIComponent(short(n).toLowerCase())}.jpg" style="width:${px}px;height:${px}px" alt="" onerror="this.remove()">`;
 
