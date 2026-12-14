@@ -42,6 +42,11 @@ h2{font-size:26px;color:var(--g);margin-bottom:16px;text-transform:uppercase;bor
 #teamGrid .card.team:hover{transform:translateY(-4px);box-shadow:0 12px 30px color-mix(in srgb,var(--c) 40%,transparent)}
 #teamGrid .card.team:after{content:"";position:absolute;right:-30px;top:-30px;width:130px;height:130px;border-radius:50%;background:var(--c);opacity:.18;filter:blur(8px)}
 #teamGrid .card.team>*{position:relative;z-index:1}
+.roster{margin-top:12px;background:rgba(0,0,0,.3);border-radius:12px;padding:8px 10px;max-height:260px;overflow:auto;text-align:left}
+.roster .rh{font-size:12px;color:var(--g);font-weight:700;margin-bottom:4px}
+.roster ol{margin:0;padding-left:18px;font-size:13px;color:#fff}
+.roster li{display:flex;justify-content:space-between;gap:8px;padding:2px 0}
+.roster li small{color:var(--m);white-space:nowrap}
 #teamGrid .tlg{width:84px;height:84px;border-radius:50%;border:3px solid var(--c);margin:0;box-shadow:none}
 #teamGrid h3{color:#fff;font-size:20px;margin-top:8px}
 .team h3{color:var(--g)}
@@ -311,6 +316,18 @@ const CPRICE = {nawab:1500, kings:1500, royal:1500, prince:1500};   // Sultan au
 const sn = n => String(n).replace(/^Sahakar Road's\s+/i,"").trim();
 const MENTOR = {maharaja:"Zameer Shaikh", royal:"Qayyum Qureshi", nawab:"Mazhar Khan", sultan:"Nasir Chacha", prince:"Aijaz Shaikh", kings:"Arif Shaikh"};
 
+
+// Auction squad (har team ke players) - card ke andar dikhte hain
+const ROSTERS = {"nawab": [["Hameed Shaikh", "Bowler", 11000], ["Ajinkya chavan", "Batsman", 6000], ["Ayaz Patel", "All rounder", 24000], ["Deepak Loke", "Bowler", 6000], ["Pravin Bavkar", "Batsman", 10000], ["Mavia", "Batsman", 5000], ["Faizal Patel", "Batsman", 7000], ["Faiz Patel", "Batsman", 5000], ["Sarfaraz (ABDUL)", "Bowler", 9000], ["Ammar moriya", "All rounder", 16000]], "kings": [["RAHUL YADAV", "Bowler", 12000], ["Ahmed khan", "All rounder", 8000], ["Shaikh ayaan", "All rounder", 28500], ["Shaikh Faizan Mohammed Fayyaz", "Bowler", 5000], ["Unaid Qureshi", "All rounder", 15000], ["ABDUL GAFFAR SHAIKH", "Batsman", 5000], ["Mohammad Asif", "Bowler", 5000], ["Naddooo bhaa gaming", "All rounder", 5000], ["Rohit yadav", "Batsman", 5000], ["Mazhar mushtaque patel", "Batsman", 11000]], "sultan": [["Shoaib Baloch", "All rounder", 6000], ["Viju Nachnekar", "Batsman", 10000], ["Shanwaz shaikh", "Batsman", 5000], ["MANGESH CHAHCHA", "Bowler", 6000], ["Ketan naik", "All rounder", 11000], ["ZAID", "Batsman", 7000], ["Asif khatri", "Batsman", 5000], ["Pranit Loke", "Batsman", 15000], ["Naushad", "All rounder", 6000], ["Salim patel", "All rounder", 16000]], "royal": [["Imtiyaz shaikh", "All rounder", 13000], ["Farhan Farooq Darvesh", "Batsman", 5000], ["Abdullah", "Batsman", 26000], ["Qayyum patel", "All rounder", 10000], ["Imran barkart ali shaikh", "All rounder", 5000], ["Gullu", "Batsman", 5000], ["SAMEER SHAIKH", "Batsman", 11000], ["Asif pro", "All rounder", 5000], ["Ashraf kasmani", "Batsman", 5000], ["Moin Patel", "Batsman", 6000]], "prince": [["Shoaib Mohammed Hussain Sarvaiya", "Bowler", 10000], ["Gayasuddin SaaThi", "Batsman", 6000], ["Shadman Shahnawaz Khan", "Batsman", 5000], ["Salman Sarvaiya", "Bowler", 5000], ["Faiz Shaikh", "All rounder", 21500], ["Imran Patel", "Bowler", 5000], ["Abdul samad", "All rounder", 11000], ["BILAL Farook Darvesh", "All rounder", 21500], ["ADIL", "Batsman", 5000], ["Faizan abdul kader batki", "All rounder", 6000]], "maharaja": [["Hamza Patel", "All rounder", 5000], ["Piyush Shekhar Parte", "Batsman", 5000], ["Khizar", "All rounder", 5000], ["Imran shaikh", "All rounder", 5000], ["Javed khan", "All rounder", 9000], ["SHOEB", "Batsman", 5000], ["Rizwan Shaikh", "All rounder", 40500], ["PRADEEP JADHAV", "Batsman", 14000], ["Tanweer Mustakim Khan", "All rounder", 5000], ["Noaman Shaikh", "All rounder", 5000]]};
+function rosterHTML(t){
+  const key = sn(t.name).toLowerCase(), list = ROSTERS[key];
+  if(!list || !list.length) return "";
+  const total = list.reduce((a,p)=>a+p[2],0);
+  return `<div class="roster"><div class="rh">Squad (${list.length}) · Total ₹${total.toLocaleString("en-IN")}</div><ol>` +
+    list.map(p=>`<li><span>${esc(p[0])}</span><small>${esc(p[1])} · ₹${p[2].toLocaleString("en-IN")}</small></li>`).join("") +
+    `</ol></div>`;
+}
+
 const same = (a,b) => sn(a).toLowerCase()===sn(b).toLowerCase();
 
 
@@ -333,7 +350,7 @@ function render(){
   renderStories();
   // teams
   $("teamGrid").innerHTML = teams.map(t =>
-    `<div class="card team" style="--c:${TCOL[sn(t.name).toLowerCase()]||"#ffc61a"}">${lg(t.name,84)}<h3>${esc(t.name)}</h3><span class="cap">👑 Captain: ${esc(t.captain)}</span>${MENTOR[sn(t.name).toLowerCase()]?`<span class="cap" style="display:block;margin-top:4px">🎓 Mentor: ${esc(MENTOR[sn(t.name).toLowerCase()])}</span>`:""}${CPRICE[sn(t.name).toLowerCase()]?`<p style="font-size:12px;opacity:.75;margin-top:6px">Captain Price: ₹${CPRICE[sn(t.name).toLowerCase()].toLocaleString("en-IN")}</p>`:""}</div>`).join("");
+    `<div class="card team" style="--c:${TCOL[sn(t.name).toLowerCase()]||"#ffc61a"}">${lg(t.name,84)}<h3>${esc(t.name)}</h3><span class="cap">👑 Captain: ${esc(t.captain)}</span>${MENTOR[sn(t.name).toLowerCase()]?`<span class="cap" style="display:block;margin-top:4px">🎓 Mentor: ${esc(MENTOR[sn(t.name).toLowerCase()])}</span>`:""}${CPRICE[sn(t.name).toLowerCase()]?`<p style="font-size:12px;opacity:.75;margin-top:6px">Captain Price: ₹${CPRICE[sn(t.name).toLowerCase()].toLocaleString("en-IN")}</p>`:""}${rosterHTML(t)}</div>`).join("");
 
   // fixtures: ek time slot me 1 ya 2 match (Turf A / Turf B)
   const slots = []; matches.forEach(m => { let s = slots.find(x=>x.t===m.t); if(!s){ s={t:m.t,list:[]}; slots.push(s); } s.list.push(m); });
